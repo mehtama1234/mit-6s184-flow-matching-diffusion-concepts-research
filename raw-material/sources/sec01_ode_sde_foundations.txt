@@ -1,0 +1,460 @@
+--- Page 1 ---
+MIT Class 6.S184: Generative AI With Stochastic Differential Equations, 2026
+An Introduction to Flow Matching and Diffusion Models
+Peter Holderrieth and Ezra Erives
+Website: https://diffusion.csail.mit.edu/
+1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.1 Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.2 Course Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.3 Generative Modeling As Sampling . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+2 Flow and Diffusion Models . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+2.1 Flow Models . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+2.2 Diffusion Models . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+3 Flow Matching . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+3.1 Conditional and Marginal Probability Path . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+3.2 Conditional and Marginal Vector Fields . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+3.3 Learning the Marginal Vector Field . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+4 Score Functions and Score Matching . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+4.1 Conditional and Marginal Score Functions . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+4.2 Sampling with SDEs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+4.3 Score Matching . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+5 Guidance: How To Condition on a Prompt . . . . . . . . . . . . . . . . . . . . . . . . . 34
+5.1 Vanilla Guidance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+5.2 Classifer-Free Guidance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+6 Building Large-Scale Image or Video Generators . . . . . . . . . . . . . . . . . . . . . . 41
+6.1 Neural Network Architectures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+6.2 Working in Latent Space: (Variational) Autoencoders . . . . . . . . . . . . . . . . . . . . 46
+6.3 Case Study: Stable Diffusion 3 and Meta Movie Gen . . . . . . . . . . . . . . . . . . . . 52
+7 Discrete Diffusion Models: Building Language Models with Diffusion . . . . . . . . . . 54
+7.1 Continuous-Time Markov chain (CTMC) models . . . . . . . . . . . . . . . . . . . . . . 54
+7.2 Training CTMC models . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 59
+8 References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 66
+A A Reminder on Probability Theory . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 70
+A.1 Random vectors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 70
+A.2 Conditional densities and expectations . . . . . . . . . . . . . . . . . . . . . . . . . . . . 70
+1
+
+--- Page 2 ---
+B A Proof of the Fokker-Planck equation . . . . . . . . . . . . . . . . . . . . . . . . . . . 72
+C Existence and Uniqueness of Continuous-time Markov chains . . . . . . . . . . . . . . 74
+D Additional Perspectives on VAEs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 77
+E A Guide to the Diffusion Model Literature . . . . . . . . . . . . . . . . . . . . . . . . . 81
+2
+
+--- Page 3 ---
+1 Introduction
+Creating noise from data is easy; creating data
+from noise is generative modeling.
+Song et al. [43]
+1.1 Overview
+In recent years, we all have witnessed a tremendous revolution in artificial intelligence (AI). Image generators like
+Nano Banana or Stable Diffusion 3 can generate photorealistic and artistic images across a diverse range of styles,
+video models like Meta’s VEO-3 can generate highly realistic movie clips, and large language models like ChatGPT
+can generate seemingly human-level responses to text prompts. At the heart of this revolution lies a new ability
+of AI systems: the ability to generate objects. While previous generations of AI systems were mainly used for
+prediction, these new AI system are creative: they dream or come up with new objects based on user-specified
+input. Such generative AI systems are at the core of this recent AI revolution.
+The goal of this class is to teach you two of the most widely used generative AI algorithms: denoising diffusion
+models [45] and flow matching [25, 27, 1, 26]. These models are the backbone of the best image, audio, and
+video generation models (e.g., Nano Banana, FLUX, or VEO-3), and have most recently became the state-of-the-
+art in scientific applications such as protein structures (e.g., AlphaFold3 is a diffusion model). Without a doubt,
+understanding these models is truly an extremely useful skill to have.
+All of these generative models generate objects by iteratively converting noise into data. This evolution from
+noise to data is facilitated by the simulation of ordinary or stochastic differential equations (ODEs/SDEs). Flow
+matching and denoising diffusion models are a family of techniques that allow us to construct, train, and simulate,
+such ODEs/SDEs at large scale with deep neural networks. While these models are rather simple to implement,
+the technical nature of SDEs can make these models difficult to understand. In this course, we provide a self-
+contained introduction to the necessary mathematical toolbox regarding differential equations to enable you to
+systematically understand these models. We then explain step-by-step the modern stack of state-of-the-art image
+and video generators. Beyond being widely applicable, we believe that the theory behind flow and diffusion models
+is elegant in its own right. Therefore, most importantly, we hope that this course will be a lot of fun to you.
+Remark 1 (Additional Resources)
+While these lecture notes are self-contained, there are two additional resources that we encourage you to use:
+1. Lecture recordings: These guide you through each section in a lecture format.
+2. Labs: These guide you in implementing your own diffusion model from scratch. We highly recommend
+that you “get your hands dirty” and code.
+You can find these on our course website: https://diffusion.csail.mit.edu/.
+3
+
+--- Page 4 ---
+1.2 Course Structure
+1.2 Course Structure
+We give a brief overview over of this document.
+• Section 1, Generative Modeling as Sampling: We formalize what it means to “generate” an image, video,
+protein, etc. We will translate the problem of e.g., “how to generate an image of a dog?” into the more precise
+problem of sampling from a probability distribution.
+• Section 2, Flow and Diffusion Models: We explain the machinery of generation. As you can guess by the
+name of this class, this machinery consists of simulating ordinary and stochastic differential equations. We
+provide an introduction to differential equations and explain how to use them to construct generative models.
+• Section 3, Flow Matching: Next, we explain and derive flow matching, a simple and scalable algorithm lying
+at the core of all afore-mentioned large-scale generative models such as Stable Diffusion, Nano Banana, or
+SORA.
+• Section 4, Score Matching: We study score functions and how they can be learnt via score matching. Not
+only is this the training algorithm for diffusion models, but it unlocks SDE sampling and guidance.
+• Section 5, Guidance: We learn how to condition our samples on a prompt (e.g. “an image of a cat”) and
+how we can enforce adherence to such a prompt via classifier-free guidance.
+• Section 6, Latent Spaces, Neural Network architectures: We discuss how one builds large-scale image and
+video generators such as Nano Banana. This includes common neural network architectures and how to build
+things in latent space. We also survey state-of-the-art models.
+• Section 7 (Optional), Discrete Diffusion Models: We learn how to translate the principles of diffusion
+models from Euclidean space to discrete data such as language. This enables the construction of large
+language models using the principles of diffusion models.
+Required background. Due to the technical nature of this subject, we recommend some base level of mathematical
+maturity, and in particular some familiarity with probability theory. For this reason, we included a brief reminder
+section on probability theory in Section A. Don’t worry if some of the concepts there are unfamiliar to you.
+1.3 Generative Modeling As Sampling
+Let’s begin by thinking about various data types, or data modalities, that we might encounter, and how we will
+go about representing them numerically:
+1. Image: Consider images with H × W pixels where H describes the height and W the width of the image,
+each with three color channels (RGB). For every pixel and every color channel, we are given an intensity value
+in R. Therefore, an image can be represented by an element z ∈ RH×W ×3.
+2. Video: A video is simply a series of images in time. If we have T time points or frames, a video would
+therefore be represented by an element z ∈ RT ×H×W ×3.
+4
+
+--- Page 5 ---
+1.3 Generative Modeling As Sampling
+3. Molecular structure: A naive way would be to represent the structure of a molecule by a matrix
+z = (z1, . . . , zN ) ∈ R3×N where N is the number of atoms in the molecule and each zi ∈ R3 describes the
+location of that atom. Of course, there are other, more sophisticated ways of representing such a molecule.
+In all of the above examples, the object that we want to generate can be mathematically represented as a vector
+(potentially after flattening). Therefore, throughout this document, we will have:
+Key Idea 1 (Objects as Vectors)
+We identify the objects being generated as vectors z ∈ Rd.
+A notable exception to the above is text data, which is typically modeled as a discrete object by language models
+(such as ChatGPT). While continuous data z ∈ Rd is our main focus, we also study text generation in Section 7.
+Generation as Sampling. Let us define what it means to “generate” something. For example, let’s say we want
+to generate an image of a dog. Naturally, there are many possible images of dogs that we would be happy with.
+In particular, there is no one single “best” image of a dog. Rather, there is a spectrum of images that fit better or
+worse. In machine learning, it is common to realize this diversity of possible images as a probability distribution
+over the space of images. We call such a distribution a data distribution and denote it as pdata. Mathematically,
+one can think of pdata as a probability density, i.e. a function pdata : Rd → R≥0 that assigns each possible object
+z ∈ Rd a likelihood pdata(z) ≥ 0. In the example of dog images, this distribution would therefore give higher
+likelihood pdata(z) to images z that look more like a dog. Therefore, how "good" an image/video/molecule fits - a
+rather subjective statement - is replaced by how "likely" it is under the data distribution pdata. With this, we can
+mathematically express the task of generation as sampling from the (unknown) distribution pdata:
+Key Idea 2 (Generation as Sampling)
+Generating an object z is modeled as sampling from the data distribution z ∼ pdata.
+Agenerative model is a machine learning model that allows us to generate samples from pdata. In machine learning,
+we require data to train models. In generative modeling, we usually assume access to a finite number of examples
+sampled independently from pdata, which together serve as a proxy for the true distribution.
+Key Idea 3 (Dataset)
+A dataset consists of a finite number of samples z1, . . . , zN ∼ pdata.
+For images, we might construct a dataset by compiling publicly available images from the internet. For videos, we
+might similarly look to use YouTube. For protein structures, sources like the RCSB Protein Data Bank (PDB)
+provide hundreds of thousands of experimentally resolved structures. As the size of our dataset grows very large,
+it becomes an increasingly better representation of the underlying distribution pdata.
+Guided/Conditional Generation. In many cases, we want to generate an object conditioned on some data y. For
+example, we might want to generate an image conditioned on y =“a dog running down a hill covered with snow
+with mountains in the background”. We can rephrase this as sampling from a conditional distribution:
+5
+
+--- Page 6 ---
+1.3 Generative Modeling As Sampling
+Key Idea 4 (Guided Generation)
+Guided generation involves sampling from z ∼ pdata(·|y), where y is a conditioning variable.
+We call pdata(·|y) the guided data distribution. The guided generative modeling task typically involves learning to
+condition on an arbitrary, rather than fixed, choice of y. Using our previous example, we might alternatively want
+to condition on a different text prompt, such as y =“a photorealistic image of a cat blowing out birthday candles”.
+We therefore seek a single model which may be conditioned on any such choice of y. It turns out that techniques
+for unconditional generation are readily generalized to the conditional case. Therefore, for the first 3 sections, we
+will focus almost exclusively on the unconditional case (keeping in mind that conditional generation is what we’re
+building towards).
+Generative Models. Abstractly speaking, a generative model is an algorithm that returns samples from z ∼ pdata
+(or at least approximately). If pdata is the distribution of images of dogs, this algorithm would return random
+images of dogs. In this course, we will focus on the specific construction of generative models using flow or diffusion
+models as these represent the current state-of-the-art. However, it is important to keep in mind that many other
+generative models were developed (and maybe even more that will be discovered in the future).
+Summary 2 (Generation as Sampling)
+We summarize the findings of this section:
+1. In this work, we mainly consider the task of generating objects that are represented as vectors z ∈ Rd
+such as images, videos, and molecular structures.
+2. Generation is the task of generating samples from a probability distribution pdata having access to a
+dataset of samples z1, . . . , zN ∼ pdata during training.
+3. Guided generation assumes that we condition the distribution on a label y and we want to sample from
+pdata(·|y) having access to data set of pairs (z1, y) . . . , (zN , y) during training.
+4. Our goal is to construct a generative model, i.e. a model that returns samples from pdata after training.
+6
+
+--- Page 7 ---
+2 Flow and Diffusion Models
+In the previous section, we formalized generative modeling as sampling from a data distribution pdata. Further, we
+formalized our goal: To construct a generative model, i.e. an algorithm that returns samples z ∼ pdata. In this
+section, we describe how a generative model can be built as the simulation of a suitably constructed differential
+equation. For example, flow matching and diffusion models involve simulating ordinary differential equations
+(ODEs) and stochastic differential equations (SDEs), respectively. The goal of this section is therefore to define
+and construct these generative models as they will be used throughout the remainder of the notes. Specifically, we
+first define ODEs and SDEs, and discuss their simulation. Second, we describe how to parameterize an ODE/SDE
+using a deep neural network. This leads to the definition of a flow and diffusion model and the fundamental
+algorithms to sample from such models. In later sections, we then explore how to train these models.
+2.1 Flow Models
+We start by defining ordinary differential equations (ODEs). A solution to an ODE is defined by a trajectory, i.e.
+a function of the form
+X : [0, 1] → Rd, t ↦→ Xt,
+that maps from time t to some location in space Rd. Every ODE is defined by a vector field u, i.e. a function of
+the form
+u : Rd × [0, 1] → Rd, (x, t) ↦→ ut(x),
+i.e. for every time t and location x we get a vector ut(x) ∈ Rd specifying a velocity in space (see Figure 1). An
+ODE imposes a condition on a trajectory: we want a trajectory X that “follows along the lines” of the vector field
+ut, starting at the point x0. We may formalize such a trajectory as being the solution to the equation:
+d
+dt Xt = ut(Xt) ▶ ODE (1a)
+X0 = x0 ▶ initial conditions (1b)
+Equation (1a) requires that the derivative of Xt is specified by the direction given by ut. Equation (1b) requires
+that we start at x0 at time t = 0. We may now ask: if we start at X0 = x0 at t = 0, where are we at time t (what
+is Xt)? This question is answered by a function called the flow, which is a solution to the ODE
+ψ : Rd × [0, 1] →Rd, (x0, t) ↦→ ψt(x0) (2a)
+d
+dt ψt(x0) = ut(ψt(x0)) ▶ flow ODE (2b)
+ψ0(x0) = x0 ▶ flow initial conditions (2c)
+For a given initial condition X0 = x0, a trajectory of the ODE is recovered via Xt = ψt(X0). Therefore, vector
+fields, ODEs, and flows are, intuitively, three descriptions of the same object: vector fields define ODEs whose
+solutions are flows. As with every equation, we should ask ourselves about an ODE: Does a solution exist and if
+7
+
+--- Page 8 ---
+2.1 Flow Models
+Figure 1: A flow ψt : Rd → Rd (red square grid) is defined by a velocity field ut : Rd → Rd (visualized with blue
+arrows) that prescribes its instantaneous movements at all locations (here, d = 2). We show three different times
+t. As one can see, a flow is a diffeomorphism that "warps" space. Figure from [26].
+so, is it unique? A fundamental result in mathematics is "yes!" to both, as long as we impose weak assumptions
+on ut:
+Theorem 3 (Flow existence and uniqueness)
+If u : Rd ×[0, 1] → Rd is continuously differentiable with a bounded derivative, then the ODE in (2) has a unique
+solution given by a flow ψt. In this case, ψt is a diffeomorphism for all t, i.e. ψt is continuously differentiable
+with a continuously differentiable inverse ψ−1 t .
+Note that the assumptions required for the existence and uniqueness of a flow are almost always fulfilled in machine
+learning, as we use neural networks to parameterize ut(x) and they always have bounded derivatives. Therefore,
+Theorem 3 should not be a concern for you but rather good news: flows exist and are unique solutions to ODEs
+in our cases of interest. A proof can be found in [32, 9].
+Example 4 (Linear Vector Fields)
+Let us consider a simple example of a vector field ut(x) that is a simple linear function in x, i.e. ut(x) = −θx
+for θ > 0. Then the function
+ψt(x0) = exp (−θt) x0 (3)
+defines a flow ψ solving the ODE in Equation (2). You can check this yourself by checking that ψ0(x0) = x0
+and computing
+d
+dt ψt(x0)
+(3)
+= d dt (exp (−θt) x0) (i) = −θ exp (−θt) x0 (3) = −θψt(x0) = ut(ψt(x0)),
+where in (i) we used the chain rule. In Figure 3, we visualize a flow of this form converging to 0 exponentially.
+Simulating an ODE. In general, it is not possible to compute the flow ψt explicitly if ut is not as simple as in the
+previous example. In these cases, one uses numerical methods to simulate ODEs. Fortunately, this is a classical
+and well researched topic in numerical analysis, and a myriad of powerful methods exist [21]. One of the simplest
+8
+
+--- Page 9 ---
+2.1 Flow Models
+and most intuitive methods is the Euler method. In the Euler method, we initialize with X0 = x0 and update via
+Xt+h = Xt + hut(Xt) (t = 0, h, 2h, 3h, . . . , 1 − h) (4)
+where h = n−1 > 0 is the step size and n ∈ N is the number of simulation steps. For this class, the Euler method
+will be good enough. To give you a taste of a more complex method, let us consider Heun’s method defined via
+the update rule
+X ′ t+h = Xt + hut(Xt) ▶ initial guess of new state (same as Euler step)
+Xt+h = Xt + h 2 (ut(Xt) + ut+h(X ′ t+h)) ▶ update with average u at current and guessed state
+Intuitively, Heun’s method is as follows: it takes a first guess X ′ t+h of what the next step could be but corrects the
+direction initially taken via an updated guess.
+Flow models. We can now construct a generative model via an ODE by making the vector field a neural network
+vector field uθ t . For now, we simply mean that uθ t is a parameterized function uθ t : Rd × [0, 1] → Rd with parameters
+θ. Later, we will discuss particular choices of neural network architectures. Remember that our goal was to generate
+samples z ∼ pdata from a distribution pdata. In particular, these samples must be random. Note though that an
+ODE itself is not random but fully deterministic. To inject some randomness, we simple make the initial condition
+X0 random. Specifically, we choose an initial distribution pinit. In most cases, we set pinit = N (0, Id) to be a simple
+standard Gaussian. Most importantly, whatever distribution you choose, it must be one that we can easily sample
+from at inference-time. A flow model is then described by the ODE
+X0 ∼ pinit ▶ random initialization
+d
+dt Xt = uθ t (Xt) ▶ ODE
+Our goal is to make the endpoint X1 of the trajectory have distribution pdata, i.e.
+X1 ∼ pdata ⇔ ψθ 1 (X0) ∼ pdata
+where ψθ t describes the flow induced by uθ t . Note however: although it is called flow model, the neural network
+parameterizes the vector field, not the flow. In order to compute the flow, we need to simulate the ODE. In
+Algorithm 1, we summarize the procedure how to sample from a flow model.
+Algorithm 1 Sampling from a Flow Model with Euler method
+Require: Neural network vector field uθ t , number of steps n
+1: Set t = 0
+2: Set step size h = 1 n
+3: Draw a sample X0 ∼ pinit
+4: for i = 1, . . . , n do
+5: Xt+h = Xt + huθ t (Xt)
+6: Update t ← t + h
+7: end for
+8: return X1
+9
+
+--- Page 10 ---
+2.2 Diffusion Models
+2.2 Diffusion Models
+Stochastic differential equations (SDEs) extend the deterministic trajectories from ODEs with stochastic trajecto-
+ries. A stochastic trajectory is commonly called a stochastic process (Xt)0≤t≤1 and is given by
+Xt is a random variable for every 0 ≤ t ≤ 1
+X : [0, 1] → Rd, t ↦→ Xt is a random trajectory for every draw of X
+In particular, when we simulate the same stochastic process twice, we might get different outcomes because the
+dynamics are designed to be random.
+Brownian Motion. SDEs are constructed via a Brownian motion - a fundamental stochastic process that came
+out of the study physical diffusion processes. You can think of a Brownian motion as a continuous random walk.
+Figure 2: Sample trajectories of a Brownian
+motion Wt in dimension d = 1 simulated using
+Equation (5).
+Letusdefineit: ABrownianmotion W = (Wt)0≤t≤1 isastochastic
+process such that W0 = 0, the trajectories t ↦→ Wt are continuous,
+and the following two conditions hold:
+1. Normalincrements: Wt−Ws ∼ N (0, (t−s)Id)forall 0 ≤ s <
+t, i.e. increments have a Gaussian distribution with variance
+increasing linearly in time (Id is the identity matrix).
+2. Independent increments: For any 0 ≤ t0 < t1 < · · · < tn =
+1, theincrements Wt1 −Wt0 , . . . , Wtn −Wtn−1 areindependent
+random variables.
+Brownian motion is also called a Wiener process, which is why
+we denote it with a "W".1 We can easily simulate a Brownian
+motion approximately with step size h > 0 by setting W0 = 0 and
+updating
+Wt+h =Wt +
+√
+hϵt, ϵt ∼ N (0, Id) (t = 0, h, 2h, . . . , 1 − h) (5)
+In Figure 2, we plot a few example trajectories of a Brownian mo-
+tion. Brownian motion is as central to the study of stochastic processes as the Gaussian distribution is to the study
+of probability distributions. From finance to statistical physics to epidemiology, the study of Brownian motion has
+far reaching applications beyond machine learning. In finance, for example, Brownian motion is used to model the
+price of complex financial instruments. Also just as a mathematical construction, Brownian motion is fascinating:
+For example, while the paths of a Brownian motion are continuous (so that you could draw it without ever lifting
+a pen), they are infinitely long (so that you would never stop drawing).
+From ODEs to SDEs. The idea of an SDE is to extend the deterministic dynamics of an ODE by adding stochastic
+dynamics driven by a Brownian motion. Because everything is stochastic, we may no longer take the derivative as
+1Norbert Wiener was a famous mathematician who taught at MIT. You can still see his portraits hanging at the MIT math
+department.
+10
+
+--- Page 11 ---
+2.2 Diffusion Models
+Figure 3: Illustration of Ornstein-Uhlenbeck processes (Equation (8)) in dimension d = 1 for θ = 0.25 and various
+choices of σ (increasing from left to right). For σ = 0, we recover a flow (smooth, deterministic trajectories) that
+converges to the origin as t → ∞. For σ > 0 we have random paths which converge towards the Gaussian N (0, σ2 2θ )
+as t → ∞.
+in Equation (1a). Hence, we need to find an equivalent formulation of ODEs that does not use derivatives. For
+this, let us therefore rewrite trajectories (Xt)0≤t≤1 of an ODE as follows:
+d
+dt Xt = ut(Xt) ▶ expression via derivatives
+(i)
+⇔ 1 h (Xt+h − Xt) = ut(Xt) + Rt(h)
+⇔ Xt+h = Xt + hut(Xt) + hRt(h) ▶ expression via infinitesimal updates
+where Rt(h) describes a negligible function for small h, i.e. such that lim h→0 Rt(h) = 0, and in (i) we simply use the
+definition of derivatives. The derivation above simply restates what we already know: A trajectory (Xt)0≤t≤1 of
+an ODE takes, at every timestep, a small step in the direction ut(Xt). We may now amend the last equation to
+make it stochastic: A trajectory (Xt)0≤t≤1 of an SDE takes, at every timestep, a small step in the direction ut(Xt)
+plus some contribution from a Brownian motion:
+Xt+h = Xt + hut(Xt)| {z }
+deterministic
++σt (Wt+h − Wt)| {z }
+stochastic
++ hRt(h)| {z }
+error term
+(6)
+where σt ≥ 0 describes the diffusion coefficient and Rt(h) describes a stochastic error term such that the standard
+deviation E[∥Rt(h)∥2]1/2 → 0 goes to zero for h → 0. The above describes a stochastic differential equation
+(SDE). It is common to denote it in the following symbolic notation:
+dXt = ut(Xt)dt + σtdWt ▶ SDE (7a)
+X0 = x0 ▶ initial condition (7b)
+However, always keep in mind that the "dXt"-notation above is a purely informal notation of Equation (6).
+Unfortunately, SDEs do not have a flow map ϕt anymore. This is because the value Xt is not fully determined by
+X0 ∼ pinit anymore as the evolution itself is stochastic. Still, in the same way as for ODEs, we have:
+11
+
+--- Page 12 ---
+2.2 Diffusion Models
+Theorem 5 (SDE Solution Existence and Uniqueness)
+If u : Rd × [0, 1] → Rd is continuously differentiable with a bounded derivative and σt is continuous, then the
+SDE in (7) has a solution given by the unique stochastic process (Xt)0≤t≤1 satisfying Equation (6).
+If this was a stochastic calculus class, we would spend several lectures proving this theorem and constructing SDEs
+with full mathematical rigor, i.e. constructing a Brownian motion from first principles and constructing the process
+Xt via stochastic integration. As we focus on machine learning in this class, we refer to [29] for a more technical
+treatment. Finally, note that every ODE is also an SDE - simply with a vanishing diffusion coefficient σt = 0.
+Therefore, for the remainder of this class, when we speak about SDEs, we consider ODEs as a special case.
+Example 6 (Ornstein-Uhlenbeck Process)
+Let us consider a constant diffusion coefficient σt = σ ≥ 0 and a constant linear drift ut(x) = −θx for θ > 0,
+yielding the SDE
+dXt = −θXtdt + σdWt. (8)
+A solution (Xt)0≤t≤1 to the above SDE is known as an Ornstein-Uhlenbeck (OU) process. We visualize it
+in Figure 3. The vector field −θx pushes the process back to its center 0 (since the drift always points in
+the direction opposite to the current position), while the diffusion coefficient σ always adds more noise. This
+process converges towards a Gaussian distribution N (0, σ2/(2θ)) if we simulate it for t → ∞. Note that for
+σ = 0, we have a flow with linear vector field that we have studied in Equation (3).
+Simulating an SDE. If you struggle with the abstract definition of an SDE so far, then don’t worry about it. A
+more intuitive way of thinking about SDEs is given by answering the question: How might we simulate an SDE?
+The simplest such scheme is known as the Euler-Maruyama method, and is essentially to SDEs what the Euler
+method is to ODEs. Using the Euler-Maruyama method, we initialize X0 = x0 and update iteratively via
+Xt+h = Xt + hut(Xt) +
+√
+hσtϵt, ϵt ∼ N (0, Id) (9)
+where h = n−1 > 0 is a step size hyperparameter for n ∈ N. In other words, to simulate using the Euler-Maruyama
+method, we take a small step in the direction of ut(Xt) as well as add a little bit of Gaussian noise scaled by
+√
+hσt.
+When simulating SDEs in this class (such as in the accompanying labs), we will usually stick to the Euler-Maruyama
+method.
+Diffusion Models. We can now construct a generative model via an SDE in the same way as we did for ODEs.
+Remember that our goal was to convert a simple distribution pinit into a complex distribution pdata. Like for
+ODEs, the simulation of an SDE randomly initialized with X0 ∼ pinit is a natural choice for this transformation.
+To parameterize this SDE, we can simply parameterize its central ingredient - the vector field ut - via a neural
+12
+
+--- Page 13 ---
+2.2 Diffusion Models
+Algorithm 2 Sampling from a Diffusion Model (Euler-Maruyama method)
+Require: Neural network uθ t , number of steps n, diffusion coefficient σt
+1: Set t = 0
+2: Set step size h = 1 n
+3: Draw a sample X0 ∼ pinit
+4: for i = 1, . . . , n do
+5: Draw a sample ϵ ∼ N (0, Id)
+6: Xt+h = Xt + huθ t (Xt) + σt √ hϵ
+7: Update t ← t + h
+8: end for
+9: return X1
+network uθ t . A diffusion model is thus given by
+X0 ∼ pinit ▶ random initialization
+dXt = uθ t (Xt)dt + σtdWt ▶ SDE
+In Algorithm 2, we describe the procedure by which to sample from a diffusion model with the Euler-Maruyama
+method. We summarize the results of this section as follows.
+Summary 7 (SDE generative model)
+Throughout this document, a diffusion model consists of a neural network uθ t with parameters θ that parame-
+terize a vector field and a fixed diffusion coefficient σt:
+Neural network: uθ : Rd × [0, 1] → Rd, (x, t) ↦→ uθ t (x) with parameters θ
+Fixed: σt : [0, 1] → [0, ∞), t ↦→ σt
+To obtain samples from our SDE model (i.e. generate objects), the procedure is as follows:
+Initialization: X0 ∼ pinit ▶ Initialize with simple distribution, e.g. a Gaussian
+Simulation: dXt = uθ t (Xt)dt + σtdWt ▶ Simulate SDE from 0 to 1
+Goal: X1 ∼ pdata ▶ Goal is to make X1 have distribution pdata
+A diffusion model with σt = 0 is a flow model.
+13
+
+--- Page 14 ---
+3 Flow Matching
+In the previous section, we constructed flow and diffusion models as generative models parameterized by a neural
+network vector field uθ t . However, we have not yet discussed how to train them, i.e. how to optimize the parameters
+θ such that generative model returns something sensible, e.g. a nice-looking image or exciting video. Next, we
+discuss flow matching [25, 1, 27], a algorithm to train uθ t that is simple, scalable, and represents the current
+state-of-the-art.
+In this section, we restrict ourselves to flow models, i.e. we have a neural network uθ t and obtain samples from
+the generative model by simulating the ODE
+X0 ∼pinit, dXt = uθ t (Xt)dt (Flow model) (10)
+and using the endpoints X1 fro t = 1 as samples. As we discussed, our goal is that X1 is distributed according
+to the data distribution pdata, i.e. X1 ∼ pdata. Therefore, the question “how to train” the neural network is really
+the following question: How do we optimize θ such that simulating the flow model in Equation (10) results in
+samples from the data distribution X1 ∼ pdata?
+Figure 4: Gradual interpolation from noise to data via a Gaussian conditional probability path for a collection of
+images. Note that each image is a data point of dimension d = 32 × 32, so we are plotting individual samples from
+the probability path, while in Figure 5 we plot the distribution as a 2d histogram.
+3.1 Conditional and Marginal Probability Path
+The first step of flow matching is to specify a probability path. Intuitively, a probability path specifies a gradual
+interpolation between noise pinit and data pdata (see Figure 4). But why would we want that? Remember that our
+desired ODE trajectory fulfills X0 ∼ pinit for t = 0 and X1 ∼ pdata for t = 1. But what about times 0 < t < 1
+in between start and end? It turns out that we have some freedom to choose what should happen in between and
+this is what is mathematically formalized in a probability path.
+In the following, for a data point z ∈ Rd, we denote with δz the Dirac delta “distribution”. This is the simplest
+distribution that one can imagine: sampling from δz always returns z (i.e. it is deterministic). A conditional
+(interpolating) probability path is a set of distribution pt(x|z) over Rd such that:
+p0(·|z) = pinit, p1(·|z) = δz for all z ∈ Rd. (11)
+In other words, a conditional probability path gradually converts the initial distribution pinit into a single data
+point (see e.g. Figure 4). You can think of a probability path as a trajectory in the space of distributions.
+14

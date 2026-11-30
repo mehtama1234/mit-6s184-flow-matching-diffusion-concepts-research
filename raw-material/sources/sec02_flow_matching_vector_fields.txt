@@ -1,0 +1,576 @@
+--- Page 15 ---
+3.1 Conditional and Marginal Probability Path
+Figure 5: Illustration of a conditional (top) and marginal (bottom) probability path. Here, we plot a Gaussian
+probability path with αt = t, βt = 1 − t. The conditional probability path interpolates a Gaussian pinit = N (0, Id)
+and pdata = δz forsingledatapoint z. ThemarginalprobabilitypathinterpolatesaGaussianandadatadistribution
+pdata (Here, pdata is a toy distribution in dimension d = 2 represented by a chess board pattern.)
+Every conditional probability path pt(x|z) induces a marginal probability path pt(x) defined as the distribution
+that we obtain by first sampling a data point z ∼ pdata from the data distribution and then sampling from pt(·|z):
+z ∼ pdata, x ∼ pt(·|z) ⇒ x ∼ pt ▶ sampling from marginal path (12)
+pt(x) =
+∫
+pt(x|z)pdata(z)dz ▶ density of marginal path (13)
+Note that we know how to sample from pt but we don’t know the density values pt(x) as the integral is intractable
+(i.e. we can actually compute Equation (12) but not Equation (13)). Check for yourself that because of the
+conditions on pt(·|z) in Equation (11), the marginal probability path pt interpolates between pinit and pdata:
+p0 = pinit and p1 = pdata. ▶ noise-data interpolation (14)
+The - by far - most important example of a probability path is the Gaussian probability path - hence, we strongly
+recommend reading the next example thoroughly.
+Example 8 (Gaussian Conditional Probability Path)
+One particularly popular probability path is the Gaussian probability path. This is the probability path used
+by most state-of-the-art models. Let αt, βt be noise schedulers: two continuously differentiable, monotonic
+functions with α0 = β1 = 0 and α1 = β0 = 1. We then define the conditional probability path
+pt(·|z) = N (αtz, β2 t Id) ▶ Gaussian conditional path (15)
+15
+
+--- Page 16 ---
+3.2 Conditional and Marginal Vector Fields
+which, by the conditions we imposed on αt and βt, fulfills
+p0(·|z) = N (α0z, β2 0 Id) = N (0, Id), and p1(·|z) = N (α1z, β2 1 Id) = δz ,
+where we have used the fact that a normal distribution with zero variance and mean z is just δz . Therefore,
+this choice of pt(x|z) fulfills Equation (11) for pinit = N (0, Id) and is therefore a valid conditional interpolating
+path. In Figure 4, we illustrate its application to an image. We can express sampling from the marginal path
+pt as:
+z ∼pdata, ϵ ∼ pinit = N (0, Id) ⇒ x = αtz + βtϵ ∼ pt ▶ sampling from marginal Gaussian path (16)
+Intuitively, the above procedure adds more noise for lower t until time t = 0, at which point there is only noise.
+In Figure 5, we plot an example of such an interpolating path.
+3.2 Conditional and Marginal Vector Fields
+A probability path (pt)0≤t≤1 specifies what distributions Xt ∼ pt the points Xt along a trajectory should have. At
+this point, this is just what we “wish” to be the case. But how can we find a vector field such that the trajectories
+Xt follow the probability path? Flow matching explicitly constructs such a vector field - the “marginal vector field”
+- which we explain in this section.
+For every data point z ∈ Rd, let utarget t (·|z) denote a conditional vector field. This can be any vector field such
+that corresponding ODE yields the conditional probability path pt(·|z), i.e. such that it holds
+X0 ∼ pinit, d dt Xt = utarget t (Xt|z) ⇒ Xt ∼ pt(·|z) (0 ≤ t ≤ 1). (17)
+We can often find a conditional vector field utarget t (·|z) analytically by hand (i.e. by just doing some algebra
+ourselves). We illustrate this by deriving a conditional vector field ut(x|z) for our running example of a Gaussian
+probability path in Example 10.
+At first sight, a conditional vector field seems useless because all endpoints of the ODE X1 will collapse to
+X1 = z, i.e. we are just re-generating known data points z. However, the conditional vector field serves as a
+building block for a vector field that generates actual samples from pdata:
+Theorem 9 (Marginalization trick)
+Let utarget t (x|z) be a conditional vector field (Equation (17)). Then the marginal vector field utarget t (x) defined
+as
+utarget t (x) =
+∫
+utarget t (x|z) pt(x|z)pdata(z) pt(x) dz, (18)
+follows the marginal probability path, i.e.
+X0 ∼ pinit, d dt Xt = utarget t (Xt) ⇒ Xt ∼ pt (0 ≤ t ≤ 1). (19)
+In particular, X1 ∼ pdata for this ODE, so that we might say "utarget t converts noise pinit into data pdata".
+16
+
+--- Page 17 ---
+3.2 Conditional and Marginal Vector Fields
+Figure 6: Illustration of Theorem 9. Simulating a probability path with ODEs. Data distribution pdata in blue
+background. Gaussian pinit in red background. Top row: Conditional probability path. Left: Ground truth
+samples from conditional path pt(·|z). Middle: ODE samples over time. Right: Trajectories by simulating ODE
+with utarget t (x|z) in Equation (20). Bottom row: Simulating a marginal probability path. Left: Ground truth
+samples from pt. Middle: ODE samples over time. Right: Trajectories by simulating ODE with marginal vector
+field uflow t (x). As one can see, the conditional vector field follows the conditional probability path and the marginal
+vector field follows the marginal probability path.
+Example 10 (Target ODE for Gaussian probability paths)
+As before, let pt(·|z) = N (αtz, β2 t Id) for noise schedulers αt, βt (see Equation (15)). Let ˙αt = ∂tαt and ˙βt = ∂tβt
+denote respective time derivatives of αt and βt. Here, we want to show that the conditional Gaussian vector
+field given by
+utarget t (x|z) =
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z +
+˙βt
+βt
+x (20)
+is a valid conditional vector field model in the sense of Theorem 9: its ODE trajectories Xt satisfy Xt ∼
+pt(·|z) = N (αtz, β2 t Id) if X0 ∼ N (0, Id). In Figure 6, we confirm this visually by comparing samples from the
+conditional probability path (ground truth) to samples from simulated ODE trajectories of this flow. As you
+can see, the distribution match. We will now prove this.
+17
+
+--- Page 18 ---
+3.2 Conditional and Marginal Vector Fields
+Proof. Let us construct a conditional flow model ψtarget t (x|z) first by defining
+ψtarget t (x|z) = αtz + βtx. (21)
+If Xt is the ODE trajectory of ψtarget t (·|z) with X0 ∼ pinit = N (0, Id), then by definition
+Xt = ψtarget t (X0|z) = αtz + βtX0 ∼ N (αtz, β2Id) = pt(·|z).
+We conclude that the trajectories are distributed like the conditional probability path (i.e, Equation (17) is
+fulfilled). It remains to extract the vector field utarget t (x|z) from ψtarget t (x|z). By the definition of a flow
+(Equation (2b)), it holds
+d
+dt ψtarget t (x|z) = utarget t (ψtarget t (x|z)|z) for all x, z ∈ Rd
+(i)
+⇔ ˙αtz + ˙βtx = utarget t (αtz + βtx|z) for all x, z ∈ Rd
+(ii)
+⇔ ˙αtz + ˙βt
+( x − αtz
+βt
+)
+= utarget t (x|z) for all x, z ∈ Rd
+(iii)
+⇔
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z +
+˙βt
+βt
+x = utarget t (x|z) for all x, z ∈ Rd
+where in (i) we used the definition of ψtarget t (x|z) (Equation (21)), in (ii) we reparameterized x → (x − αtz)/βt,
+and in (iii) we just did some algebra. Note that the last equation is the conditional Gaussian vector field as
+we defined in Equation (20). This proves the statement.a
+aOne can also double check this by plugging it into the continuity equation introduced later in this section.
+See Figure 6 for an illustration of Theorem 9. Let’s gain some intuition for the marginal vector field. Bayes’
+rule from statistics says that the following term describes a posterior distribution
+pt(x|z)pdata(z)
+pt(x) = "posterior over data points z given noisy data x"
+where pdata(z) is the prior distribution. The marginal vector field then is simply a average: for every possible data
+point z it takes the velocity ut(x|z) - i.e. the direction that would bring us to z - and then weighs this velocity by
+how much we believe that x comes from z. Averaging over all data points, we obtain the marginal vector field.
+The remainder of this section will make this intuition rigorous and prove Theorem 9. As the main mathemat-
+ical tool, we will use the continuity equation, a fundamental equation in mathematics and physics. Define the
+divergence operator div as
+div(vt)(x) =
+d∑
+i=1
+∂
+∂xi
+vi t(x) (22)
+where vi t is the i-th coordinate of vt.
+18
+
+--- Page 19 ---
+3.3 Learning the Marginal Vector Field
+Theorem 11 (Continuity Equation)
+Let us consider an flow model with vector field utarget t with X0 ∼ pinit = p0. Then Xt ∼ pt for all 0 ≤ t ≤ 1 if
+and only if
+∂tpt(x) = −div(ptutarget t )(x) for all x ∈ Rd, 0 ≤ t ≤ 1, (23)
+where ∂tpt(x) = d dt pt(x) denotes the time-derivative of pt(x). Equation 23 is known as the continuity equation.
+For the mathematically-inclined reader, we present a self-contained proof of the Continuity Equation in Section B.
+Before we move on, let us try and understand intuitively the continuity equation. The left-hand side ∂tpt(x)
+describes how much the probability pt(x) at x changes over time. Intuitively, the change should correspond to the
+net inflow of probability mass. For a flow model, a particle Xt follows along the vector field utarget t . As you might
+recall from physics, the divergence measures a sort of net outflow from the vector field. Therefore, the negative
+divergence measures the net inflow. Scaling this by the total probability mass currently residing at x, we get that
+the net −div(ptut) measures the total inflow of probability mass. Since probability mass is conserved (always
+integrates to 1), the left-hand and right-hand side of the equation should be the same! We now proceed with a
+proof of the marginalization trick from Theorem 9.
+Proof of Theorem 9. By Theorem 11, we have to show that the marginal vector field utarget t , as defined as in
+Equation (18), satisfies the continuity equation. We can do this by direct calculation:
+∂tpt(x)
+(i)
+= ∂t
+∫
+pt(x|z)pdata(z)dz =
+∫
+∂tpt(x|z)pdata(z)dz
+(ii)
+=
+∫
+−div(pt(·|z)utarget t (·|z))(x)pdata(z)dz
+(iii)
+= −div
+(∫
+pt(x|z)utarget t (x|z)pdata(z)dz
+)
+(iv)
+= −div
+(
+pt(x)
+∫
+utarget t (x|z) pt(x|z)pdata(z) pt(x) dz ) (x)
+(v)
+= −div
+(
+ptutarget t ) (x),
+where in (i) we used the definition of pt(x) in Equation (12), in (ii) we used the continuity equation for the
+conditional probability path pt(·|z), in (iii) we swapped the integral and divergence operator using Equation (22),
+in (iv) we multiplied and divided by pt(x), and in (v) we used Equation (18). The beginning and end of the above
+chain of equations show that the continuity equation is fulfilled for utarget t . By Theorem 11, this is enough to imply
+Equation (19), and we are done.
+3.3 Learning the Marginal Vector Field
+Now, we are ready to describe the training algorithm. The goal of flow matching is to train the neural network uθ t
+such that it equals the marginal vector field utarget t . If this holds, we know that the endpoints X1 ∼ pdata have the
+desired distribution by Theorem 9. In the following, we denote by Unif = Unif[0,1] the uniform distribution on the
+interval [0, 1], and by E the expected value of a random variable. An intuitive way of obtaining uθ t ≈ utarget t is to
+19
+
+--- Page 20 ---
+3.3 Learning the Marginal Vector Field
+use a mean-squared error, i.e. to use the flow matching loss defined as
+LFM(θ) = Et∼Unif,x∼pt [∥uθ t (x) − utarget t (x)∥2] (24)
+(i)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x) − utarget t (x)∥2], (25)
+where pt(x) =
+∫
+pt(x|z)pdata(z)dz is the marginal probability path and in (i) we used the sampling procedure given
+by Equation (12). Intuitively, this loss says: First, draw a random time t ∈ [0, 1]. Second, draw a random point z
+from our data set, sample from pt(·|z) (e.g., by adding some noise), and compute uθ t (x). Finally, compute the mean-
+squared error between the output of our neural network and the marginal vector field utarget t (x). Unfortunately, we
+are not done here. While we do know the formula for utarget t by Theorem 9, we cannot compute it efficiently as the
+integral is intractable. Instead, we will exploit the fact that the conditional velocity field utarget t (x|z) is tractable.
+To do so, let us define the conditional flow matching loss
+LCFM(θ) = Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x) − utarget t (x|z)∥2]. (26)
+Note the difference to Equation (24): we use the conditional vector field utarget t (x|z) instead of the marginal vector
+utarget t (x). As we have an analytical formula for utarget t (x|z), we can minimize the above loss easily. But wait, what
+sense does it make to regress against the conditional vector field if it’s the marginal vector field we care about?
+As it turns out, by explicitly regressing against the tractable, conditional vector field, we are implicitly regressing
+against the intractable, marginal vector field. The next result makes this intuition precise.
+Theorem 12
+The marginal flow matching loss equals the conditional flow matching loss up to a constant. That is,
+LFM(θ) = LCFM(θ) + C,
+where C is independent of θ. Therefore, their gradients coincide:
+∇θ LFM(θ) = ∇θ LCFM(θ).
+Hence, minimizing LCFM(θ) with e.g., stochastic gradient descent (SGD) is equivalent to minimizing LFM(θ)
+in the same fashion. In particular, for the minimizer θ∗ of LCFM(θ), it will hold that uθ∗ t = utarget t , i.e. the
+neural network will equal the marginal vector field (assuming an infinitely expressive parameterization).
+Direct Proof. The proof works by expanding the mean-squared errorintothree components and removing constants:
+LFM(θ)
+(i)
+= Et∼Unif,x∼pt [∥uθ t (x) − utarget t (x)∥2]
+(ii)
+= Et∼Unif,x∼pt [∥uθ t (x)∥2 − 2uθ t (x)T utarget t (x) + ∥utarget t (x)∥2]
+(iii)
+= Et∼Unif,x∼pt
+[
+∥uθ t (x)∥2] − 2Et∼Unif,x∼pt [uθ t (x)T utarget t (x)] + Et∼Unif[0,1] ,x∼pt [∥utarget t (x)∥2] | {z }
+=:C1
+(iv)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x)∥2] − 2Et∼Unif,x∼pt [uθ t (x)T utarget t (x)] + C1
+20
+
+--- Page 21 ---
+3.3 Learning the Marginal Vector Field
+where (i) holds by definition, in (ii) we used the formula ∥a − b∥2 = ∥a∥2 − 2aT b + ∥b∥2, in (iii) we define a constant
+C1 and in (iv) we used the sampling procedure of pt given by Equation (12). Let us reexpress the second summand:
+Et∼Unif,x∼pt [uθ t (x)T utarget t (x)] (i) =
+1∫
+0
+∫
+pt(x)uθ t (x)T utarget t (x) dx dt
+(ii)
+=
+1∫
+0
+∫
+pt(x)uθ t (x)T
+[∫
+utarget t (x|z) pt(x|z)pdata(z) pt(x) dz ] dx dt
+(iii)
+=
+1∫
+0
+∫ ∫
+uθ t (x)T utarget t (x|z)pt(x|z)pdata(z) dz dx dt
+(iv)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[uθ t (x)T utarget t (x|z)]
+where in (i) we expressed the expected value as an integral, in (ii) we use Equation (18), in (iii) we use the fact
+that integrals are linear, in (iv) we express the integral as an expected value. Note that this was really the crucial
+step of the proof: The beginning of the equality used the marginal vector field utarget t (x), while the end uses the
+conditional vector field utarget t (x|z). We plug is into the equation for LFM to get:
+LFM(θ)
+(i)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x)∥2] − 2Et∼Unif,z∼pdata ,x∼pt (·|z)[uθ t (x)T utarget t (x|z)] + C1
+(ii)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x)∥2 − 2uθ t (x)T utarget t (x|z) + ∥utarget t (x|z)∥2 − ∥utarget t (x|z)∥2] + C1
+(iii)
+= Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x) − utarget t (x|z)∥2] + Et∼Unif,z∼pdata ,x∼pt (·|z)[−∥utarget t (x|z)∥2]| {z }
+C2
++C1
+(iv)
+= LCFM(θ) + C2 + C1| {z }
+=:C
+where in (i) we plugged in the derived equation, in (ii) we added and subtracted the same value, in (iii) we used
+the formula ∥a − b∥2 = ∥a∥2 − 2aT b + ∥b∥2 again, and in (iv) we defined a constant in θ. This finishes the proof.
+Therefore, flow matching training consists of minimizing the conditional flow matching loss. The training
+procedure is summarized in Algorithm 3 and visualized in Figure 7. Note that there are several striking features
+about this algorithm: First, we never actually simulate any ODE during training. People call this feature of the
+algorithm simulation-free. This makes training extremely cheap as you don’t have to roll out trajectories of the
+ODE during training (which takes a lot of steps). Second, the training is a simple regression objective - we are just
+regressing against utarget t (x|z). So it is not too different from supervised learning after all. Finally, the algorithm
+is extremely simple - it is hard to think of a much simpler training objective. All of this makes flow matching an
+extremely appealing method for large-scale machine learning models. Once uθ t has been trained, we may simulate
+the flow model
+dXt = uθ t (Xt) dt, X0 ∼ pinit (27)
+via e.g., Algorithm 1 to obtain samples X1 ∼ pdata. This whole pipeline is called flow matching in the literature
+[25, 27, 1, 26]. Let us now instantiate the conditional flow matching loss for Gaussian probability paths:
+21
+
+--- Page 22 ---
+3.3 Learning the Marginal Vector Field
+Algorithm 3 Flow Matching Training Procedure (for Gaussian CondOT path pt(x|z) = N (tz, (1 − t)2))
+Require: A dataset of samples z ∼ pdata, neural network uθ t
+1: for each mini-batch of data do
+2: Sample a data example z from the dataset.
+3: Sample a random time t ∼ Unif[0,1].
+4: Sample noise ϵ ∼ N (0, Id)
+5: Set
+x = tz + (1 − t)ϵ (General case: x ∼ pt(· | z))
+6: Compute loss
+L(θ) =∥uθ t (x) − (z − ϵ)∥2 (General case: = ∥uθ t (x) − utarget t (x|z)∥2)
+7: Update θ ← grad_update(L(θ)).
+8: end for
+Example 13 (Flow Matching for Gaussian Conditional Probability Paths)
+Let us return to the example of Gaussian probability paths pt(·|z) = N (αtz; β2 t Id), where we may sample from
+the conditional path via
+ϵ ∼ N (0, Id) ⇒ xt = αtz + βtϵ ∼ N (αtz, β2 t Id) = pt(·|z). (28)
+As we derived in Equation (20), the conditional vector field utarget t (x|z) is given by
+utarget t (x|z) =
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z +
+˙βt
+βt
+x, (29)
+where ˙αt = ∂tαt and ˙βt = ∂tβt are the respective time derivatives. Plugging in this formula, the conditional
+flow matching loss reads
+LCFM(θ) = Et∼Unif,z∼pdata ,x∼N (αt z,β2 t Id )[∥uθ t (x) −
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z −
+˙βt
+βt
+x∥2] (30)
+(i)
+= Et∼Unif,z∼pdata ,ϵ∼N (0,Id )[∥uθ t (αtz + βtϵ) − ( ˙αtz + ˙βtϵ)∥2] (31)
+where in (i) we plugged in Equation (28) and replaced x by αtz + βtϵ. Note the simplicity of LCFM : We
+sample a data point z, sample some noise ϵ and then we take a mean squared error. Let us make this even more
+concrete for the special case of αt = t, and βt = 1 − t. The corresponding probability pt(x|z) = N (tz, (1 − t)2)
+is sometimes referred to as the (Gaussian) CondOT probability path. Then we have ˙αt = 1, ˙βt = −1, so that
+Lcfm(θ) =Et∼Unif,z∼pdata ,ϵ∼N (0,Id )[∥uθ t (tz + (1 − t)ϵ) − (z − ϵ)∥2]
+Many famous state-of-the-art models have been trained using this simple yet effective procedure, e.g. Stable
+Diffusion 3, Meta’s Movie Gen Video, and probably many more proprietary models. In Figure 7, we visualize
+22
+
+--- Page 23 ---
+3.3 Learning the Marginal Vector Field
+Figure 7: Illustration of Theorem 12 with a Gaussian CondOT probability path: simulating an ODE from a
+trained flow matching model. The data distribution is the chess board pattern (top right). Top row: Histogram
+from ground truth marginal probability path pt(x). Bottom row: Histogram of samples from flow matching model.
+As one can see, the top row and bottom row match after training (up to training error). The model was trained
+using Algorithm 3.
+it in a simple example and in Algorithm 3 we summarize the training procedure.
+Let us summarize the results of this section.
+Summary 14 (Flow Matching)
+Flow matching training consists of learning the marginal vector field utarget t . To construct it, we choose a
+conditional probability path pt(x|z) that fulfils p0(·|z) = pinit, p1(·|z) = δz . Next, we find a conditional vector
+field utarget t (x|z) such that its corresponding flow ψtarget t (x|z) fulfills
+X0 ∼ pinit ⇒ Xt = ψtarget t (X0|z) ∼ pt(·|z),
+or, equivalently, that utarget t satisfies the continuity equation. Then the marginal vector field defined by
+utarget t (x) =
+∫
+utarget t (x|z) pt(x|z)pdata(z) pt(x) dz, (32)
+follows the marginal probability path, i.e.,
+X0 ∼ pinit, dXt = utarget t (Xt)dt ⇒ Xt ∼ pt (0 ≤ t ≤ 1). (33)
+In particular, X1 ∼ pdata for this ODE, so that utarget t "converts noise into data", as desired. To learn it, we
+minimize the conditional flow matching loss
+LCFM(θ) = Et∼Unif,z∼pdata ,x∼pt (·|z)[∥uθ t (x) − utarget t (x|z)∥2]. (34)
+23
+
+--- Page 24 ---
+3.3 Learning the Marginal Vector Field
+The most widely used example is the Gaussian probability path. For this case, the formulas become:
+pt(x|z) =N (x; αtz, β2 t Id) (35)
+uflow t (x|z) =
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z +
+˙βt
+βt
+x (36)
+LCFM(θ) =Et∼Unif,z∼pdata ,ϵ∼N (0,Id )[∥uθ t (αtz + βtϵ) − ( ˙αtz + ˙βtϵ)∥2] (37)
+for noise schedulers αt, βt ∈ R, i.e. continuously differentiable, monotonic functions that we choose such that
+α0 = β1 = 0 α1 = β0 = 1 (e.g. αt = t, βt = 1 − t).
+24
+
+--- Page 25 ---
+4 Score Functions and Score Matching
+In the last section, we showed how to train a flow model with flow matching. In this section, we discuss diffusion
+models and demonstrate how to train them using score matching.
+4.1 Conditional and Marginal Score Functions
+<latexit sha1_base64="+fzuvLQC/C6w7dOFVJuG50OZC1s=">AAAB63icbVBNSwMxEJ31s9avqkcvwSLUS9kVqR6LXjxWsB/QLiWbZtvQJLsmWbEs/QtePCji1T/kzX9jtt2Dtj4YeLw3w8y8IOZMG9f9dlZW19Y3Ngtbxe2d3b390sFhS0eJIrRJIh6pToA15UzSpmGG006sKBYBp+1gfJP57UeqNIvkvZnE1Bd4KFnICDaZ9FB5OuuXym7VnQEtEy8nZcjR6Je+eoOIJIJKQzjWuuu5sfFTrAwjnE6LvUTTGJMxHtKupRILqv10dusUnVplgMJI2ZIGzdTfEykWWk9EYDsFNiO96GXif143MeGVnzIZJ4ZKMl8UJhyZCGWPowFTlBg+sQQTxeytiIywwsTYeIo2BG/x5WXSOq96tWrt7qJcv87jKMAxnEAFPLiEOtxCA5pAYATP8ApvjnBenHfnY9664uQzR/AHzucPgL6N5w==</latexit>
+q(x)
+<latexit sha1_base64="rJkNx0RdCL9v0qemhuQEnnU4WqQ=">AAAB+XicbVBNS8NAEJ3Ur1q/oh69LBahXkoiUj0WvXisYD+gCWWz3bRLN5u4uymW0H/ixYMiXv0n3vw3btsctPXBwOO9GWbmBQlnSjvOt1VYW9/Y3Cpul3Z29/YP7MOjlopTSWiTxDyWnQArypmgTc00p51EUhwFnLaD0e3Mb4+pVCwWD3qSUD/CA8FCRrA2Us+2PYEDjpHH4wF6rDyd9+yyU3XmQKvEzUkZcjR69pfXj0kaUaEJx0p1XSfRfoalZoTTaclLFU0wGeEB7RoqcESVn80vn6Izo/RRGEtTQqO5+nsiw5FSkygwnRHWQ7XszcT/vG6qw2s/YyJJNRVksShMOdIxmsWA+kxSovnEEEwkM7ciMsQSE23CKpkQ3OWXV0nrourWqrX7y3L9Jo+jCCdwChVw4QrqcAcNaAKBMTzDK7xZmfVivVsfi9aClc8cwx9Ynz9C4ZLI</latexit>
+rlogq(x)
+Figure 8: Illustration of score function ∇ log q(x) plotted as black
+rows (right) of a general probability distribution q(x) (left).
+So far, the central object of interest for our
+investigation was a vector field ut(x). Diffu-
+sion models [45, 44] take a different perspec-
+tive focused on score functions. Therefore,
+in this section, we will rephrase what we
+have learned here in the language of score
+functions - providing a novel perspective.
+Let q(x) be an arbitrary probability distri-
+bution. Then the score function of q is de-
+finedas ∇ log q(x), i.e. asthegradientofthe
+log-likelihood of q with respect to x. The
+score has an intuitive meaning: ∇ log q(x)
+is the direction of steepest ascent with re-
+spect to log-likelihood. This is illustrated
+in Figure 8.
+Let us return to the setting of condi-
+tional probability paths pt(x|z) and marginal probability paths pt(x) as in Section 3. Then we can equivalently
+define the conditional score function as ∇ log pt(x|z) and the marginal score function as ∇ log pt(x). Similar to
+Equation (18), the marginal score can be expressed via the conditional score function ∇ log pt(x|z) via
+∇ log pt(x) =
+∫
+∇ log pt(x|z) pt(x|z)pdata(z) pt(x) dz. (38)
+Hence, the relation between the conditional and marginal score is analogous to the relation between the
+conditional and marginal vector field. Note that we can prove Equation (38) via
+∇ log pt(x) = ∇pt(x) pt(x) = ∇
+∫
+pt(x|z)pdata(z)dz
+pt(x) =
+∫
+∇pt(x|z)pdata(z)dz
+pt(x) =
+∫
+∇ log pt(x|z) pt(x|z)pdata(z) pt(x) dz, (39)
+where we have used the rule ∂y log y = 1/y combined with the chain rule twice.
+Example 15 (Score Function for Gaussian Probability Paths.)
+For the Gaussian path pt(x|z) = N (x; αtz, β2 t Id), we can use the form of the Gaussian probability density (see
+Equation (97)) to get
+∇ log pt(x|z) = ∇ log N (x; αtz, β2 t Id) = − x − αtz β2 t . (40)
+25
+
+--- Page 26 ---
+4.1 Conditional and Marginal Score Functions
+Note that the score function for a Gaussian probability path is a linear function of x and z. The same is true
+for the conditional vector field ut(x|z) (see Equation (20)). It is thus possible to convert between the two, as the
+next proposition illustrates.
+Proposition 1 (Conversion Formula for Gaussian Probability Paths)
+For the Gaussian probability path pt(x|z) = N (αtz, β2 t Id), the conditional (resp. marginal) vector field and the
+conditional (resp. marginal) score are related by the following identities
+utarget t (x|z) =at∇ log pt(x|z) + btx, at =
+(
+β2 t ˙αt αt − ˙βtβt
+)
+, bt = ˙αt αt (41)
+utarget t (x) =at∇ log pt(x) + btx. (42)
+In particular, we note that the conditional (resp. marginal) vector field can be recovered from the conditional
+(resp. marginal) score, and vice versa.
+Proof. For the conditional vector field and conditional score, we can derive:
+utarget t (x|z) =
+(
+˙αt −
+˙βt
+βt
+αt
+)
+z +
+˙βt
+βt
+x
+(i)
+=
+(
+β2 t ˙αt αt − ˙βtβt
+) ( αtz − x
+β2 t
+)
++ ˙αt
+αt
+x =
+(
+β2 t ˙αt αt − ˙βtβt
+)
+∇ log pt(x|z) + ˙αt αt x
+where in (i) we just did some algebra. By taking integrals, the same identity holds for the marginal flow vector
+field and the marginal score function:
+utarget(x) =
+∫
+utarget t (x|z) pt(x|z)pdata(z) pt(x) dz = ∫ [at∇ log pt(x|z) + btx] pt(x|z)pdata(z) pt(x) dz
+(i)
+=at∇ log pt(x) + btx
+where in (i) we used Equation (38) and the fact that posterior density integrates to 1.
+Proposition 1 is striking because it says that once we’ve learned utarget t we’ve also learned the score function
+∇ log pt(x), and vice versa. Therefore, many diffusion models learn the score function ∇ log pt(x) instead via a
+neural network. We will discuss this in Section 4.3.
+Remark 16 (Reparameterization of the Score)
+The reparameterization formula for Gaussian probability paths in Equation (41) is possible because both sides
+(conditional vector field and conditional score) are linear functions of x and z. Once we marginalize (marginal
+vector field and marginal score), both sides are just a linear reparameterization of the posterior mean Ez|x [z]. It
+follows that any quantity that allows to recover Ez|x [z] can in turn be used to recover the unconditional vector
+field and score. Further, doing so might even be preferable from a numerical/training stability standpoint.
+One common choice is the posterior mean itself, often referred to as the denoiser. Formally, we define the
+conditional and marginal denoiser as
+Dt(x|z) = z, Dt(x) =
+∫
+z pt(x|z)pdata(z) pt(x) dz (i) = 1 ˙αtβt − αt ˙βt (βtutarget t (xt) − ˙βtxt). (43)
+26
+
+--- Page 27 ---
+4.2 Sampling with SDEs
+Figure 9: Illustration of Theorem 17. Simulating a probability path with SDEs. This repeats the plots from
+Figure 6 with SDE sampling using Equation (44). Data distribution pdata in blue background. Gaussian pinit in
+red background. Top row: Conditional path. Bottom row: Marginal probability path. As one can see, the SDE
+transports samples from pinit into samples from δz (for the conditional path) and to pdata (for the marginal path).
+Here, (i) follows from an equivalent derivation as in Proposition 1. The denoiser has a very intuitive interpre-
+tation: it is the expected value of clean data z given noisy data x.a People often call such models denoising
+diffusion models as learning Dt and learning utarget t are theoretically equivalent.
+aFood for thought: will the denoiser always output a “clean” data point? Why or why not, and what might this depend on?
+4.2 Sampling with SDEs
+So far, we have demonstrated how one can construct a trajectory Xt of an ODE that follows a desired probability
+path pt via a marginal vector field utarget t . But this approach is constrained to flow models. What about diffusion
+models? Using score functions, let us now extend this result to SDEs.
+Theorem 17 (SDE Extension Trick)
+Define the conditional and marginal vector fields utarget t (x|z) and utarget t (x) as before. Then, for any diffusion
+27
+
+--- Page 28 ---
+4.2 Sampling with SDEs
+coefficient σt ≥ 0, we may construct an SDE by adding stochastic dynamics to the dynamics of the original
+ODE as follows:
+X0 ∼ pinit, dXt = utarget t (Xt)dt + σ2 t 2 ∇ log pt(Xt)dt + σtdWt (44)
+=
+[
+utarget t (Xt) + σ2 t 2 ∇ log pt(Xt) ] dt + σtdWt
+⇒ Xt ∼ pt (0 ≤ t ≤ 1). (45)
+In particular, X1 ∼ pdata for this SDE. We note that the stochastic dynamics are closely related to the
+Langevin dynamics, and can be thought of as injecting noise while preserving the marginal distribution pt. We
+discuss Langevin dynamics briefly in Remark 20.
+We illustrate the dynamics described in Theorem 17 in Figure 9. As one can see, the trajectories are now zig-
+zagged, illustrating the stochastic nature of the SDE’s evolution. As Theorem 17 establishes however, the marginals
+pt stay the same. Note that the above result is striking in that we can choose any diffusion coefficient σt ≥ 0 even
+after having trained the networks. In theory, Theorem 17 holds for any choice of σt. However, in practice, we suffer
+from both training error (the neural network does not perfectly approximate the marginal vector field and score)
+and simulation error (e.g. for σt ≫ 0, we would need to take prohibitively small step sizes in Algorithm 2). In
+practice, for a fixed trained model, there is then an optimal σt ≥ 0 which can be empirically determined [23, 1,
+28].2
+For Gaussian probability paths, we get the score function for free by having learned the marginal vector field.
+Example 18 (Gaussian SDE Extension Trick)
+By Proposition 1, for Gaussian probability paths, we can express the SDE from Theorem 17 purely using score
+functions:
+X0 ∼ pinit, dXt =
+[(
+at + σ2 t 2 ) ∇ log pt(Xt) + btXt ] dt + σtdWt (46)
+⇒ Xt ∼ pt (0 ≤ t ≤ 1) (47)
+where at, bt are defined as in Proposition 1.
+In the remainder of this section, we will prove Theorem 17 via the Fokker-Planck equation, which extends the
+continuity equation from ODEs to SDEs. To do so, let us first define the Laplacian operator ∆ via
+∆wt(x) =
+d∑
+i=1
+∂2
+∂x2 i wt(x) = div(∇wt)(x), (48)
+for scalar field wt : Rd → R.
+2Again, we stress that the existence of a “best σt” is an artifact of imperfectly trained models and finite compute budgets rather
+than a theoretical statement about the dynamics in their continuous limit.
+28

@@ -1,0 +1,653 @@
+--- Page 71 ---
+A.2 Conditional densities and expectations
+and similarly for the conditional PDF pY |X . Bayes’ rule expresses the conditional
+PDF pY |X with pX|Y by
+pY |X (y|x) = pX|Y (x|y)pY (y) pX (x) , (102)
+for pX (x) > 0.
+The conditional expectation E [X|Y ] is the best approximating function g⋆(Y ) to X in the least-squares sense:
+g⋆ := arg min
+g:Rd →Rd
+E
+[
+∥X − g(Y )∥2
+]
+= arg min
+g:Rd →Rd
+∫
+∥x − g(y)∥2 pX,Y (x, y)dxdy
+= arg min
+g:Rd →Rd
+∫ [∫
+∥x − g(y)∥2 pX|Y (x|y)dx
+]
+pY (y)dy. (103)
+For y ∈ Rd such that pY (y) > 0 the conditional expectation function is therefore
+E [X|Y = y] := g⋆(y) =
+∫
+xpX|Y (x|y)dx, (104)
+where the second equality follows from taking the minimizer of the inner brackets in Equation (103) for Y = y,
+similarly to Equation (98). Composing g⋆ with the random variable Y, we get
+E [X|Y ] := g⋆(Y ), (105)
+which is a random variable in Rd. Rather confusingly, both E [X|Y = y] and E [X|Y ] are often called conditional
+expectation, but these are different objects. In particular, E [X|Y = y] is a function Rd → Rd, while E [X|Y ] is a
+random variable assuming values in Rd. To disambiguate these two terms, our discussions will employ the notations
+introduced here.
+The tower property is an useful property that helps simplify derivations involving conditional expectations of
+two RVs X and Y:
+E [E [X|Y ]] = E [X] (106)
+Because E [X|Y ] is a RV, itself a function of the RV Y, the outer expectation computes the expectation of E [X|Y ].
+The tower property can be verified by using some of the definitions above:
+E [E [X|Y ]] =
+∫ (∫
+xpX|Y (x|y)dx
+)
+pY (y)dy
+(101)
+=
+∫ ∫
+xpX,Y (x, y)dxdy
+(100)
+=
+∫
+xpX (x)dx = E [X] .
+Finally, consider a helpful property involving two RVs f (X, Y ) and Y, where X and Y are two arbitrary RVs.
+Then, by using the Law of the Unconscious Statistician with (104), we obtain the identity
+E [f (X, Y )|Y = y] =
+∫
+f (x, y)pX|Y (x|y)dx. (107)
+71
+
+--- Page 72 ---
+B A Proof of the Fokker-Planck equation
+In this section, we give here a self-contained proof of the Fokker-Planck equation which includes the continuity
+equation as a special case (Theorem 11). We stress that this section is not necessary to understand the remain-
+der of this document and is mathematically more advanced. If you desire to understand where the Fokker-Planck
+equation comes from, then this section is for you.
+Theorem 41 (Fokker-Planck Equation)
+Let pt be a probability path with p0 = pinit and let us consider the SDE
+X0 ∼ pinit, dXt = ut(Xt)dt + σtdWt.
+Then Xt has distribution pt for all 0 ≤ t ≤ 1 if and only if the Fokker-Planck equation holds:
+∂tpt(x) = −div(ptut)(x) + σ2 t 2 ∆pt(x) for all x ∈ Rd, 0 ≤ t ≤ 1, (108)
+We start by showing that the Fokker-Planck is a necessary condition, i.e. if Xt ∼ pt, then the Fokker-Planck
+equation is fulfilled. The trick for the proof is to use test functions f, i.e. functions f : Rd → R that are infinitely
+differentiable ("smooth") and are only non-zero within a bounded domain (compact support). We use the fact that
+for arbitrary integrable functions g1, g2 : Rd → R it holds that
+g1(x) = g2(x) for all x ∈ Rd ⇔
+∫
+f (x)g1(x)dx =
+∫
+f (x)g2(x)dx for all test functions f (109)
+In other words, we can express the pointwise equality as equality of taking integrals. The useful thing about test
+functions is that they are smooth, i.e. we can take gradients and higher-order derivatives. In particular, we can
+use integration by parts for arbitrary test functions f1, f2:
+∫
+f1(x) ∂ ∂xi f2(x)dx = − ∫ f2(x) ∂ ∂xi f1(x)dx (110)
+under the condition that f1, f2 and their product f1 · f2 is integrable. By using this together with the definition of
+the divergence and Laplacian (see Equation (22)), we get the identities:
+∫
+∇f T 1 (x)f2(x)dx = −
+∫
+f1(x)div(f2)(x)dx (f1 : Rd → R, f2 : Rd → Rd) (111)
+∫
+f1(x)∆f2(x)dx =
+∫
+f2(x)∆f1(x)dx (f1 : Rd → R, f2 : Rd → R) (112)
+Now let’s proceed to the proof. We use the stochastic update of SDE trajectories as in Equation (6):
+Xt+h =Xt + hut(Xt) + σt(Wt+h − Wt) + hRt(h) (113)
+≈Xt + hut(Xt) + σt(Wt+h − Wt) (114)
+where for now we simply ignore the error term Rt(h) for readability as we will take h → 0 anyway. We can then
+72
+
+--- Page 73 ---
+make the following calculation:
+f (Xt+h) − f (Xt)
+(114)
+= f (Xt + hut(Xt) + σt(Wt+h − Wt)) − f (Xt)
+(i)
+=∇f (Xt)T (hut(Xt) + σt(Wt+h − Wt)))
++ 1 2 (hut(Xt) + σt(Wt+h − Wt)))T ∇2f (Xt) (hut(Xt) + σt(Wt+h − Wt)))
+(ii)
+= h∇f (Xt)T ut(Xt) + σt∇f (Xt)T (Wt+h − Wt)
++ 1 2 h2ut(Xt)T ∇2f (Xt)ut(Xt) + hσtut(Xt)T ∇2f (Xt)(Wt+h − Wt)+
++ 1 2 σ2 t (Wt+h − Wt)T ∇2f (Xt)(Wt+h − Wt)
+where in (i) we used a 2nd Taylor approximation of f around Xt and in (ii) we used the fact that the Hessian ∇2f
+is a symmetric matrix. Note that E[Wt+h − Wt|Xt] = 0 and Wt+h − Wt|Xt ∼ N (0, hId). Therefore
+E[f (Xt+h) − f (Xt)|Xt]
+=h∇f (Xt)T ut(Xt) + 1 2 h2ut(Xt)T ∇2f (Xt)ut(Xt) + h 2 σ2 t Eϵt ∼N (0,Id )[ϵT t ∇2f (Xt)ϵt]
+(i)
+=h∇f (Xt)T ut(Xt) + 1 2 h2ut(Xt)T ∇2f (Xt)ut(Xt) + h 2 σ2 t trace(∇2f (Xt))
+(ii)
+= h∇f (Xt)T ut(Xt) + 1 2 h2ut(Xt)T ∇2f (Xt)ut(Xt) + h 2 σ2 t ∆f (Xt)
+where in (i) we used the fact that Eϵt ∼N (0,Id )[ϵT t Aϵt] = trace(A) and in (ii) we used the definition of the Laplacian
+and the Hessian matrix. With this, we get that
+∂tE[f (Xt)]
+= lim
+h→0
+1
+h E[f (Xt+h) − f (Xt)]
+= lim
+h→0
+1
+h E[E[f (Xt+h) − f (Xt)|Xt]]
+=E[ lim
+h→0
+1
+h
+(
+h∇f (Xt)T ut(Xt) + 1 2 h2ut(Xt)T ∇2f (Xt)ut(Xt) + h 2 σ2 t ∆f (Xt) ) ]
+=E[∇f (Xt)T ut(Xt) + 1 2 σ2 t ∆f (Xt)]
+(i)
+=
+∫
+∇f (x)T ut(x)pt(x)dx +
+∫ 1
+2 σ2 t ∆f (x)pt(x)dx
+(ii)
+= −
+∫
+f (x)div(utpt)(x)dx +
+∫ 1
+2 σ2 t f (x)∆pt(x)dx
+=
+∫
+f (x)
+(
+−div(utpt)(x) + 1 2 σ2 t ∆pt(x) ) dx
+where in (i) we used the assumption that pt as the distribution of Xt and in (ii) we used Equation (111) and
+Equation (112). Note that to use this, we require integrability of the product pt(x)ut(x), i.e. such that
+∫
+pt(x)∥ut(x)∥dx < ∞
+73
+
+--- Page 74 ---
+Note that this condition almost always holds in machine learning (bounded data and functions because of numerical
+precision limits). Therefore, it holds that
+∂tE[f (Xt)] =
+∫
+f (x)
+(
+−div(ptut)(x) + σ2 t 2 ∆pt(x) ) dx (for all f and 0 ≤ t ≤ 1) (115)
+(i)
+⇔ ∂t
+∫
+f (x)pt(x)dx =
+∫
+f (x)
+(
+−div(ptut)(x) + σ2 t 2 ∆pt(x) ) dx (for all f and 0 ≤ t ≤ 1) (116)
+(ii)
+⇔
+∫
+f (x)∂tpt(x)dx =
+∫
+f (x)
+(
+−div(ptut)(x) + σ2 t 2 ∆pt(x) ) dx (for all f and 0 ≤ t ≤ 1) (117)
+(iii)
+⇔ ∂tpt(x) = − div(ptut)(x) + σ2 t 2 ∆pt(x) (for all x ∈ Rd, 0 ≤ t ≤ 1) (118)
+where in (i) we used the assumption that Xt ∼ pt, in (ii) we swapped the derivative with the integral and (iii) we
+used Equation (109) . This completes the proof that the Fokker-Planck equation is a necessary condition.
+Finally, we explain why it is also a sufficient condition. The Fokker-Planck equation is a partial differential
+equation (PDE). More specifically, it is a so-called parabolic partial differential equation. Similar to Theorem 3,
+such differential equations have a unique solution given fixed initial conditions (see e.g. [15, Chapter 7]). Now, if
+Equation (108) holds for pt, we just shown above that it must also hold for true distribution qt of Xt (i.e. Xt ∼ qt)
+- in other words, both pt and qt are solutions to the parabolic PDE. Further, we know that the initial conditions
+are the same, i.e. p0 = q0 = pinit by construction of an interpolating probability path. Hence, by uniqueness of the
+solution of the differential equation, we know that pt = qt for all 0 ≤ t ≤ 1 - which means Xt ∼ qt = pt and which
+is what we wanted to show.
+C Existence and Uniqueness of Continuous-time Markov chains
+We prove Theorem 33 in this section.
+Proof. Uniqueness: We need to show that there can be only one transition kernel pt′ |t(Xt′ = y|Xt = x) that
+satisfies Equation (87). As a first step, we realize that Equation (87) implies that
+d
+dt′ pt′ |t(Xt′ = y|Xt = x) (119)
+= d dh pt′ +h|t(Xt′ +h = y|Xt = x)|h=0 (120)
+= d dh
+[∑
+z∈S
+pt′+h|t′ (Xt′ +h = y|Xt′ = z)pt′ |t(Xt′ = z|Xt = x)
+]
+|h=0
+(121)
+=
+∑
+z∈S
+Qt′ (y|z)pt′ |t(Xt′ = z|Xt = x) (122)
+For fixed x, t, one can consider t′ ↦→ pt′|t(Xt′ = y|Xt = x) as a vector-valued function and the above is a linear
+ODE of that function (the Kolmgorov forward equation, in fact, see Proposition 2) with a known initial condition,
+i.e. pt|t(Xt = y|Xt = x) = δy (x). As we know, every linear ODE has a unique solution (see Theorem 3), therefore
+pt′ |t(Xt′ = y|Xt = x) must also be unique.
+74
+
+--- Page 75 ---
+Existence: Conversely, any linear ODE has a solution, i.e. we know that for every x, t there is a pt′|t(Xt′ =
+y|Xt = x) such that
+pt|t(Xt = y|Xt = x) = δy (x) (123)
+d
+dt′ pt′ |t(Xt′ = y|Xt = x) =
+∑
+z∈S
+Qt′ (y|z)pt′|t(Xt′ = z|Xt = x) (124)
+For t′ = t, this implies Equation (87) in particular. It remains to show that pt′|t(Xt′ = y|Xt = x) is a valid
+transition kernel in this case, i.e. the following 3 properties must hold:
+∑
+y∈S
+pt′ |t(Xt′ = y|Xt = x) =1 (125)
+pt′ |t(Xt′ = y|Xt = x) ≥0 (126) ∑
+z∈S
+pt2 |t1 (Xt2 = y|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x) =pt2 |t0 (y|x) (127)
+To the first property, one can observe that it holds for t′ = t by Equation (123) and that
+d
+dt′
+∑
+y∈S
+pt′ |t(Xt′ = y|Xt = x) (128)
+=
+∑
+y∈S
+d
+dt′ pt′ |t(Xt′ = y|Xt = x) (129)
+=
+∑
+z∈S
+
+∑
+y∈S
+Qt′ (y|z)
+
+ pt′ |t(Xt′ = z|Xt = x) (130)
+=0 (131)
+where we used the fact that the columns of rate matrices sum to 0. To show the second property, note that it holds
+at time t′ = t. Further, whenever pt′ |t(Xt′ = y|Xt = x) = 0, it must hold that
+d
+dt′ pt′ |t(Xt′ = y|Xt = x) =
+∑
+z̸=y
+Qt′ (y|z)| {z }
+≥0
+pt′ |t(Xt′ = z|Xt = x)
+≥ 0
+Therefore, whenever pt′|t(Xt′ = y|Xt = x) = 0, it can only increase. Therefore, pt′|t(Xt′ = y|Xt = x) will never be
+negative.
+To show the third property, define qt2 |t0 (y|x) to be
+qt2 |t0 (y|x) =
+∑
+z∈S
+pt2 |t1 (Xt2 = y|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x)
+75
+
+--- Page 76 ---
+Then we know that
+qt2 =t1 |t0 (y|x) =
+∑
+z∈S
+δy (z)pt1 |t0 (Xt1 = z|Xt0 = x) = pt1 |t0 (Xt1 = y|Xt0 = x)
+and
+d
+dt2
+qt2 |t0 (y|x) =
+∑
+z∈S
+d
+dt2
+pt2 |t1 (Xt2 = y|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x)
+=
+∑
+z∈S
+∑
+˜z∈S
+Qt2 (y|˜z)pt2 |t1 (Xt2 = ˜z|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x)
+=
+∑
+˜z∈S
+Qt2 (y|˜z)
+[∑
+z∈S
+pt2 |t1 (Xt2 = ˜z|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x)
+]
+=
+∑
+˜z∈S
+Qt2 (y|˜z)qt2 |t0 (˜z|x)
+This shows that pt2 |t0 (z|x) and qt2 |t0 (z|x) fulfill the same ODE. Hence, it must hold
+∑
+z∈S
+pt2 |t1 (Xt2 = y|Xt1 = z)pt1 |t0 (Xt1 = z|Xt0 = x) =qt2 |t0 (y|x) = pt2 |t0 (y|x)
+This shows the third property. So pt′ |t(y|x) is indeed the transition kernel satisfying Equation (87). This finishes
+the proof.
+76
+
+--- Page 77 ---
+D Additional Perspectives on VAEs
+In this section, we expand on the treatment of VAEs presented in the main text and provide a variational derivation
+of the total VAE loss from Equation (83). As a first step, notice that both the encoder and decoder give rise to a
+joint distribution over both x and the latent z, viz.,
+qϕ(x, z) = pdata(x)qϕ(·|x) (encoder joint)
+pθ (x, z) = pθ (x|z)pprior(z) (decoder joint)
+We might therefore conceptualize training the VAE as learning ϕ and θ so that the encoder and decoder joint
+distributions are reasonably similar. We can do this via the KL-divergence of the joint latent and data distribution:
+DKL(qϕ(x, z) ∥ pθ (x, z)) = DKL(pdata(x)qϕ(z | x) ∥ pθ (x | z)pprior(z))
+= E■
+[
+log
+( pdata(x)qϕ(z | x)
+pθ (x | z)pprior(z)
+)]
+= E■ [log pdata(x)] + E■
+[
+log
+( qϕ(z | x)
+pprior(z)
+)]
+− E■ [log pθ (x | z)]
+■ = x ∼ pdata(x) z ∼ qϕ(z|x).
+(132)
+Let us now examine each of the three remaining terms in turn. First, we find that
+E■ [log pdata(x)] = Ex∼pdata (x) [log pdata(x)] = C, (133)
+for some constant C independent of ϕ and θ. Next, we find that
+E■
+[
+log
+( qϕ(z | x)
+pprior(z)
+)]
+= Ex∼pdata (x) [DKL(qϕ(z | x) ∥ pprior(z))] (134)
+encourages qϕ(z | x) to resemble the prior pprior(z). Finally, we find that
+−Ex∼pdata (x) z∼qϕ (z|x) [log pθ (x | z)] (135)
+corresponds the average negative log-likelihood, and thus serves as to minimize the reconstruction loss. Ignoring
+the constant term, we combine the prior penalty and reconstruction terms to obtain that the VAE loss is actually
+simply the KL-divergence in joint data and latent space:
+LVAE(ϕ, θ) = Ex∼pdata (x) [DKL(qϕ(z | x) ∥ pprior(z))]| {z }
+prior enforcement loss
+− Ex∼pdata (x) z∼qϕ (z|x) [log pθ (x | z)] | {z }
+reconstruction loss
+(136)
+= DKL(qϕ(x, z) ∥ pθ (x, z)) +const (137)
+Therefore, we can interpret the VAE as a KL-divergence in the joint space of latents and images.
+VAEs as generative models. We now explain how one could interpret VAEs as generative models. We could
+generate a sample by setting z ∼ pprior = N (0, Ik) and sampling x ∼ pθ (·|z) from the decoder. The resulting
+77
+
+--- Page 78 ---
+distribution that we would get is given by:
+pθ (x) =
+∫
+z
+pθ (x|z)pprior(z)dz
+We now want to demonstrate that the VAE learns to approximately sample from pθ . To show this, we need the
+following result:
+Proposition 3 (Chain rule)
+Let q(x, z), p(x, z) be distributions over two variables x ∈ Rl1 , z ∈ Rl2 . Then, it holds that:
+DKL(q(z, x) ∥ p(z, x)) = DKL(q(x) ∥ p(x)) + Ex∼q [DKL(q(z|x) ∥ p(z|x))] .
+In particular, as the second summand is non-negative due to Equation (76), we obtain the data-processing
+inequality
+DKL(q(x) ∥ p(x)) ≤ DKL(q(z, x) ∥ p(z, x)). (138)
+Proof.
+DKL(q(z, x) ∥ p(z, x)) = Eq
+[
+log q(z, x) p(z, x) ]
+= E(x,z)∼q
+[
+log q(z|x) p(z|x) q(x) p(x) ]
+= E(x,z)∼q
+[
+log q(z|x) p(z|x) ] + Ex∼q [ log q(x) p(x) ]
+= DKL(q(x) ∥ p(x)) + Ex∼q [DKL(q(z|x) ∥ p(z|x))]
+where we have repeatedly applied the definition of KL divergence.
+By Proposition 3, we can now show that
+LVAE(ϕ, θ) = DKL(qϕ(x, z) ∥ pθ (x, z)) +const ≥ DKL(pdata(x) ∥ pθ (x)) +const (139)
+where we used the fact the x-marginal of qϕ(x, z) is pdata. In other words, the VAE loss minimizes an upper bound
+on the KL-divergence between the data distribution pdata and the distribution generated by the VAE. Hence, we
+can look at VAEs as generative models in their own right. In the same way, we can show that
+LVAE(ϕ, θ) = DKL(qϕ(x, z) ∥ pθ (x, z)) +const ≥ DKL(qϕ(z) ∥ pprior(z)) +const (140)
+In other words, the VAE objective minimize an upper bound to the KL-divergence between latent distribution and
+the prior.
+Why not stop at VAEs? Per the discussion above, VAEs can be realized as generative models in their own
+right, with the encoder simply existing to facilitate the training of a complementary decoder which transforms
+78
+
+--- Page 79 ---
+a Gaussian into the desired data distribution. Samples could then be obtained by sampling z ∼ pprior and then
+x ∼ pθ (x|z). Why then, we do insist on training a separate generative model within the learned latent space? The
+answer has to do with the so-called amortization gap between the left and right hand sides of both Equation (139)
+and Equation (140), corresponding precisely to the gap in the information processing inequality. This gap is
+zero if and only if qϕ(z|x) = pθ (z|x), in which case the encoder represents the true posterior. Thus, while e.g.,
+DKL(qϕ(x, z) ∥ pθ (x, z)) is minimized implies DKL(qϕ(z) ∥ pprior(z)) is minimized (see Equation (140), a decrease
+in the former does not necessarily imply an equal decrease in the latter. Consequently, at the end of training, it is
+simultaneously true that both DKL(qϕ(x, z) ∥ pθ (x, z)) and the amortization gap
+DKL(qϕ(x, z) ∥ pθ (x, z)) − DKL(qϕ(z) ∥ pprior(z)) (141)
+are not completely minimized, so that qϕ(z) ̸= pprior(z). Finally, observe that during training, the decoder learns
+to reconstruct from qϕ(z) rather than pprior(z), so that switching to reconstructing from pprior(z) during inference
+would amount to going out of distribution from training. In practice however, this mismatch is a feature rather than
+a bug. Practice has shown flow and diffusion models to be more capable models in general than the convolutional
+stacks used to implement the VAE decoder, so that it makes sense to farm off some of the generative complexity to
+the latent generative model. We return to this line of discussion later on in the discussion. Additionally, and beyond
+the scope of these notes, variational formulations of diffusion and flow models realize these modeling families as
+VAEs in their own right.
+The evidence lower bound. Properly rearranged, the terms within Equation (132) can present various comple-
+mentary perspectives. One is the so-called evidence lower bound, which we extract as follows. Observe that for
+fixed x
+Ez∼qϕ (z|x)
+[
+log
+( qϕ(z | x)
+pθ (x | z)pprior(z)
+)]
+= Ez∼qϕ (z|x)
+[
+log
+( qϕ(z | x)
+pθ (z | x)
+)]
+− log pθ (x)
+= DKL(qϕ(z | x) ∥ pθ (z | x)) − log pθ (x)
+(142)
+where the first equality is obtained from
+pθ (z | x) = pθ (x | z)pprior(z) pθ (x) .
+We may thus rearrange Equation (142) to obtain
+Ez∼qϕ (z|x)
+[
+log
+( pθ (x | z)pprior(z)
+qϕ(z | x)
+)]
++ DKL(qϕ(z | x) ∥ pθ (z | x)) = log pθ (x), (143)
+from which it follows that
+Ez∼qϕ (z|x)
+[
+log
+( pθ (x | z)pprior(z)
+qϕ(z | x)
+)]
+| {z }
+≜ELBO(x;ϕ,θ)
+≤ log pθ (x)| {z }
+evidence
+. (144)
+79
+
+--- Page 80 ---
+The left-hand side is therefore commonly referred to as the evidence lower bound, or ELBO. We may now rewrite
+LVAE from Equation (136) in terms of the ELBO via
+LVAE = DKL(qϕ(x, z) ∥ pθ (x, z)) +const
+= Ex∼pdata Ez∼qϕ (z|x)
+[
+log
+( pdata(x)qϕ(z | x)
+pθ (x | z)pprior(z)
+)]
++const
+= Ex∼pdata [log pdata(x) −ELBO(x; ϕ, θ)] +const
+= −Ex∼pdata [ELBO(x; ϕ, θ)] −H(pdata) +const| {z }
+const
+= −Ex∼pdata [ELBO(x; ϕ, θ)] +const
+(145)
+so that the original VAE objective can be seen as simply trying to maximize the expected ELBO. Finally, let’s
+consider what occurs in the limit that we train our VAE perfectly.
+Remark 42 (What Happens When qϕ(x, z) ≈ pθ (x, z)?)
+First, note that the sampling distribution used to train our latent generative model is given by the marginal
+qϕ(z) =
+∫
+x
+qϕ(z|x)pdata(x) dx.
+If qϕ(x, z) = pθ (x, z), then in particular
+qϕ(z) = pθ (z) = pprior(z).
+Thus, qϕ(x, z) ≈ pθ (x, z)implies regularization of the latent sampling distribution. Second, qϕ(x, z) ≈ pθ (x, z)
+implies that the variational approximation pθ (x | z) ≈ qϕ(x | z) is good, and in turn implies low reconstruction
+error.
+Remark 43 (What’s Variational About VAEs?)
+Why can’t we simply take qϕ(· | x) = pθ (· | x), thereby guaranteeing qϕ(x, z) = pθ (x, z) = 0? The reason is
+that while we know the likelihood pθ (x | z), the posterior
+pθ (z | x) = pθ (x|z)pprior (z) pθ (x)
+is generally intractable, as we lack access to the likelihood pθ (x). The presence of variational in VAE is thus
+due to the fact that qϕ(· | x) serves as a substitute, or variational approximation, of the intractable posterior
+pθ (· | x).
+80
+
+--- Page 81 ---
+Reconstruction vs Generation. Given an encoder qϕ(z|x), decoder pθ (x|z), and latent generative model rψ trained
+to sample from qϕ(z), we may consider the following two generative models
+rrecon ψ,θ (xout) =
+∫
+z,xin
+pθ (xout | z) qϕ(z | xdata) pdata(xdata) dz dxin (reconstruction sampler)
+rgen ψ,ϕ(xout) =
+∫
+zgen
+pθ (xout|zgen)rψ (zgen) dzgen (generative sampler)
+In other words, the reconstruction sampler starts at xdata ∈ pdata encodes to z, and decodes to xout, while the
+generative sampler starts from zgen ∈ rψ from the generative model, and then passes through the decoder. By
+computing the Fréchet inception distance of the two respective samplers’ distributions to pdata, we obtain the
+reconstruction-FID (rFID) and generative-FID (gFID). One might also consider measuring the quality of the
+reconstruction sampler via the average distortion (root mean square error of reconstruction), although such a
+metric would not make sense for the generative sampler. As it turn out, there is a natural tension between
+the quality of the reconstruction sampler, and the quality of the generative sampler. Low rFID (a high quality
+reconstruction sampler) generally indicates low information loss in the latent, so that the latent distribution qϕ(z)
+largely resembles pdata, and so that the task of learning the latent generative model is likely more difficult, raising
+gFID. Conversely, high rFID generally indicates high information loss, and an easier latent distribution qϕ(z) to
+learn, thereby lowering gFID. This phenomena is visualized in Figure 22.
+The Division of Labor. The reconstruction-generative sampler tradeoff forces us to consider how information
+loss should be divided up between the autoencoder and the latent generative model rψ . Intuitively, rψ , via some
+learned vector field uψ t (zt), transports a standard Gaussian to qϕ(z) ≈ pprior, after which the decoder pθ (x|z)
+transports qϕ(z) to pdata. Let us now (imprecisely) define the rate as the degree to which the latent distribution
+qϕ(z) matches the matches the pprior(z), and by extension, the degree to which the task of generation is farmed off
+to the latent generative model.5 This division of labor can be visualized by plotting the Pareto frontier between
+rate and distortion, as shown in Figure 22. In particular, when the rate is high, the distortion is low, and vice
+versa, offering a second perspective on the preceding discussion of reconstruction versus generation sampler quality.
+We culminate our discussion in the following insight.
+Intuition 44 (The Division of Labor)
+The key insight from Figure 22 is that an optimal division of labor exists at the “knee” of the Pareto frontier,
+at which point we obtain low rate (high compression!) without high distortion. In other words, such a point
+corresponds to a level of compression which simultaneously reduces the difficulty of training the underlying
+generative model while preserving reasonable reconstruction quality.
+E A Guide to the Diffusion Model Literature
+There is a whole family of models around diffusion models and flow matching in the literature. When you read
+these papers, you will likely find a different (but equivalent) way of presenting the material from this class. This
+5We defer a more technical discussion of the rate to the next subsection.
+81
+
+--- Page 82 ---
+Figure 22: Right: The tradeoff between between gFID and rFID, figure taken from [51]. Here, f denotes the
+downsampling factor, and d denotes the latent channel dimension. Right: Distortion (reconstruction quality) vs
+rate, taken from [17, 37]. We remark that this particular curve was generated using a DDPM (itself a type of VAE).
+While certain technical subtleties in the distortion and rate computations may differ from the imprecise definition
+presented in this text, the overall intuition remains the same.
+makes it sometimes a little confusing to read these papers. For this reason, we want to give a brief overview over
+various frameworks and their differences and put them also in their historical context. This is not necessary to
+understand the remainder of this document but rather intended to be a support for you in case you read the
+literature.
+Discrete time vs. continuous time. The first denoising diffusion model papers [41, 42, 17] did not use SDEs but
+constructed Markov chains in discrete time, i.e. with time steps t = 0, 1, 2, 3, . . .. To this date, you will find a lot
+of works in the literature working with this discrete-time formulation. While this construction is appealing due to
+its simplicity, the disadvantage of the time-discrete approach is that it forces you to choose a time discretization
+before training. Further, the loss function needs to be approximated via an evidence lower bound (ELBO) - which
+is, as the name suggests, only a lower bound to the loss we actually want to minimize. Later, Song et al. [45]
+showed that these constructions were essentially an approximation of a time-continuous SDEs. Further, the ELBO
+loss becomes tight (i.e. it is not a lower bound anymore) in the continuous time case (e.g. note that Theorem 12
+and Theorem 22 are equalities and not lower bounds - this would be different in the discrete time case). This made
+the SDE construction popular because it was considered mathematically "cleaner" and that one could control the
+simulation error via ODE/SDE samplers post training. It is important to note however that both models employ
+the same loss and are not fundamentally different.
+"Forward process" vs probability paths. The first wave of denoising diffusion models [41, 42, 17, 45] did not
+use the term probability path but constructed a noising procedure of a data point z ∈ Rd via a so-called forward
+process. This is an SDE of the form
+¯X0 = z, d ¯Xt = uforw t ( ¯Xt)dt + σforw t d ¯Wt (146)
+82
+
+--- Page 83 ---
+The idea is that after drawing a data point z ∼ pdata one simulates the forward process and thereby corrupts or
+"noises" the data. The forward process is designed such that for t → ∞ its distribution converges to a Gaussian
+N (0, Id). In other words, for T ≫ 0 it holds that ¯XT ∼ N (0, Id) approximately. Note that this essentially
+corresponds to a probability path: the conditional distribution of ¯Xt given ¯X0 = z is a conditional probability
+path ¯pt(·|z) and the distribution of ¯Xt marginalized over z ∼ pdata corresponds to a marginal probability path ¯pt.6
+However, note that with this construction, we need to know the distribution of Xt|X0 = z in closed form in order
+to train our models to avoid simulating the SDE. This essentially restrict the vector field uforw t to ones such that
+we know the distribution ¯Xt| ¯X0 = z in closed form. Therefore, throughout the diffusion model literature, vector
+fields in forward processes are always of the affine form, i.e. uforw t (x) = atx for some continuous function at. For
+this choice, we can use known formulas of the conditional distribution [40, 44, 23]:
+¯Xt| ¯X0 = z ∼ N ( αtz, β2 t I ) , αt = exp
+
+
+t∫
+0
+ar dr
+
+ , β2 t = α2 t
+t∫
+0
+(σforw r )2
+α2r dr
+Note that these are simply Gaussian probability paths. Therefore, one can say that a forward process is a specific
+way of constructing a (Gaussian) probability path. The term probability path was introduced by flow matching
+[25] to both simplify the construction and make it more general at the same time: First, the "forward process"
+of diffusion models is never actually simulated (only samples from ¯pt(·|z) are drawn during training). Second, a
+forward process only converges for t → ∞ (i.e. we will never arrive at pinit in finite time). Therefore, we choose to
+use probability paths in this document.
+Time-Reversals vs Solving the Fokker-Planck equation. The original description of diffusion models did not
+construct the training target utarget t or ∇ log pt via the Fokker-Planck equation (or Continuity equation) but via
+a time-reversal of the forward process [2]. A time-reversal (Xt)0≤t≤T is an SDE with the same distribution over
+trajectories inverted in time, i.e.
+P[ ¯Xt1 ∈ A1, . . . , ¯Xtn ∈ An] = P[XT −t1 ∈ A1, . . . , XT −tn ∈ An] (147)
+for all 0 ≤ t1, . . . , tn ≤ T, and A1, . . . , An ⊂ S (148)
+As shown in Anderson [2], one can obtain a time-reversal satisfying the above condition by the SDE:
+dXt =
+[
+−ut(Xt) + σ2 t ∇ log pt(Xt) ] dt + σtdWt, ut(x) = uforw T −t (x), σt = ¯σT −t
+As ut(Xt) = atXt, the above corresponds to a specific instance of training target we derived in Proposition 1
+(this is not immediately trivial as different time conventions are used. See e.g. [26] for a derivation). However,
+for the purposes of generative modeling, we often only use the final point X1 of the Markov process (e.g., as a
+generated image) and discard earlier time points. Therefore, whether a Markov process is a “true” time-reversal
+or follows along a probability path does not matter for many applications. Therefore, using a time-reversal is not
+necessary and often leads to suboptimal results, e.g. the probability flow ODE is often better [23, 28]. All ways of
+sampling from a diffusion models that are different from the time-reversal rely again on using the Fokker-Planck
+equation. We hope that this illustrates why nowadays many people construct the training targets directly via the
+6Note however that they use an inverted time convention: ¯p0(·|z) = pdata here.
+83
+
+--- Page 84 ---
+Fokker-Planck equation - as pioneered by [25, 27, 1] and done in this class.
+Flow Matching [25] and Stochastic Interpolants [1]. The framework that we present is most closely related to
+the frameworks of flow matching and stochastic interpolants (SIs). As we learnt, flow matching restricts itself to
+flows. In fact, one of the key innovations of flow matching was to show that one does not need a construction via a
+forward process and SDEs but flow models alone can be trained in a scalable manner. Due to this restriction, you
+should keep in mind that sampling from a flow matching model will be deterministic (only the initial X0 ∼ pinit will
+be random). Stochastic interpolants included both the pure flow and the SDE extension via "Langevin dynamics"
+that we use here (see Theorem 17). Stochastic interpolants get their name from a interpolant function I(t, x, z)
+intended to interpolate between two distributions. In the terminology we use here, this corresponds to a different
+yet (mainly) equivalent way of constructing a conditional and marginal probability path. The advantage of flow
+matching and stochastic interpolants over diffusion models is both their simplicity and their generality: their
+training framework is very simple but at the same time they allow you to go from an arbitrary distribution pinit to
+an arbitrary distribution pdata - while denoising diffusion models only work for Gaussian initial distributions and
+Gaussian probability path. This opens up new possibilities for generative modeling that we will touch upon briefly
+later in this class.
+Summary 45 (Alternative Diffusion Formulations)
+Alternative formulations for diffusion models that are popular in the literature often involve some combination
+of the following elements:
+1. Discrete-time: Approximations of SDEs via discrete-time Markov chains are often used.
+2. Inverted time convention: It is popular to use an inverted time convention where t = 0 corresponds to
+pdata (as opposed to here where t = 0 corresponds to pinit).
+3. Forwardprocess: Forwardprocesses(ornoisingprocesses)arewaysofconstructing(Gaussian)probability
+paths.
+4. Training target via time-reversal: A training target can also be constructed via the time-reversal of
+SDEs. This is a specific instance of the construction presented here (with an inverted time convention).
+84

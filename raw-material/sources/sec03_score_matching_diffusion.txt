@@ -1,0 +1,455 @@
+--- Page 29 ---
+4.2 Sampling with SDEs
+Theorem 19 (Fokker-Planck Equation)
+Let pt be a probability path and let us consider the SDE
+X0 ∼ pinit, dXt = ut(Xt)dt + σtdWt.
+Then Xt has distribution pt for all 0 ≤ t ≤ 1 if and only if the Fokker-Planck equation holds:
+∂tpt(x) = −div(ptut)(x) + σ2 t 2 ∆pt(x) for all x ∈ Rd, 0 ≤ t ≤ 1, (49)
+A self-contained proof of the Fokker-Planck equation can be found in Section B. Note that Theorem 11 is recovered
+from the Fokker-Planck equation when σt = 0. The additional Laplacian term ∆pt might be hard to rationalize at
+first. Those familiar with physics will note that the same term also appears in the heat equation (which is in fact
+a special case of the Fokker-Planck equation). Heat diffuses through a medium. We also add a diffusion process
+(not a physical but a mathematical one) and hence we add this additional Laplacian term. Let us now use the
+Fokker-Planck equation to help us prove Theorem 17.
+Proof of Theorem 17. By Theorem 19, we need to show that that the SDE defined in Equation (44) satisfies the
+Fokker-Planck equation for pt. We can do this by direction calculation:
+∂tpt(x)
+(i)
+= − div(ptutarget t )(x)
+(ii)
+= − div(ptutarget t )(x) − σ2 t 2 ∆pt(x) + σ2 t 2 ∆pt(x)
+(iii)
+= − div(ptutarget t )(x) − div( σ2 t 2 ∇pt)(x) + σ2 t 2 ∆pt(x)
+(iv)
+= − div(ptutarget t )(x) − div(pt
+[ σ2 t
+2 ∇ log pt
+]
+)(x) + σ2 t
+2 ∆pt(x)
+(v)
+= − div
+(
+pt
+[
+utarget t + σ2 t 2 ∇ log pt ]) (x) + σ2 t 2 ∆pt(x),
+where in (i) we used Theorem 11, in (ii) we added and subtracted the same term, in (iii) we used the definition
+of the Laplacian (Equation (48)), in (iv) we used that ∇ log pt = ∇pt pt , and in (v) we used the linearity of the
+divergence operator. The above derivation shows that the SDE defined in Equation (44) satisfies the Fokker-Planck
+equation for pt. By Theorem 19, this implies Xt ∼ pt for 0 ≤ t ≤ 1, as desired.
+Remark 20 (Optional: Langevin Dynamics)
+The above construction has a famous special case when the probability path is constant, i.e. pt = p for a fixed
+distribution p. In this case, we set utarget t = 0 and obtain the SDE
+dXt = σ2 t 2 ∇ log p(Xt)dt + σtdWt, (50)
+which is commonly known as Langevin dynamics. The fact that pt is constant implies that ∂tpt(x) = 0. It
+follows immediately from Theorem 17 that these dynamics satisfy the Fokker-Planck equation for the static path
+29
+
+--- Page 30 ---
+4.2 Sampling with SDEs
+Figure 10: Top row: Particles evolving under the Langevin dynamics given by Equation (50), with p(x) taken to
+be a Gaussian mixture with 5 modes. Bottom row: A kernel density estimate of the same samples shown in the
+top row. As one can see, the distribution of samples converges to the equilibrium distribution p (blue background
+colour).
+pt = p in Theorem 17. Therefore, we may conclude that p is a stationary distribution of Langevin dynamics:
+X0 ∼ p ⇒ Xt ∼ p (t ≥ 0).
+As with many Markov processes, these dynamics converge to the stationary distribution p under rather general
+conditions. That is, if we instead we take X0 ∼ p′ ̸= p, so that Xt ∼ p′ t, then under mild conditions pt → p.
+This fact makes Langevin dynamics extremely useful, and it accordingly serves as the basis for e.g., molecular
+dynamics simulations, and many other Markov chain Monte Carlo (MCMC) methods across Bayesian statistics
+and the natural sciences. In particular, the Ornstein-Uhlenbeck processes are recovered as the special case of
+the Langevin dynamics when p is a Gaussian, and serve as the basis for initial formulations of diffusion models.
+Remark 21 (Optional: GLASS Flows, Stochastic evolution with ODEs)
+The remarkable property of SDE sampling (compared to ODEs) is that the evolution becomes stochastic, i.e.
+the initial point X0 does not fully determine Xt for t > 0. Perhaps surprisingly, it is also possible to get the
+same stochastic transitions purely via ODEs via a simple sampling trick called GLASS Flows [20]. This allows
+to exploit the stochastic nature of SDEs (e.g. via search algorithms) while keeping the efficiency of ODEs.
+30
+
+--- Page 31 ---
+4.3 Score Matching
+4.3 Score Matching
+It remains to show how we can learn the marginal score function ∇ log pt(x). Of course, for Gaussian probability
+paths, we can simply transform utarget t (x) by Proposition 1. However, what about in general? It turns out that
+we can also learn marginal score functions directly. To approximate the marginal score ∇ log pt, we use a neural
+network that we call score network sθ t : Rd × [0, 1] → Rd. In the same way as before, we can design a score
+matching loss and a denoising score matching loss:
+LSM(θ) = Et∼Unif, z∼pdata , x∼pt (·|z)
+[‖‖sθ t (x) − ∇ log pt(x) ‖‖2] ▶ score matching loss
+LCSM(θ) = Et∼Unif, z∼pdata , x∼pt (·|z)
+[‖‖sθ t (x) − ∇ log pt(x|z) ‖‖2] ▶ conditional score matching loss
+where again the difference is using the marginal score ∇ log pt(x) vs. using the conditional score ∇ log pt(x|z). As
+before, we ideally would want to minimize the score matching loss but can’t because we don’t know ∇ log pt(x).
+But similarly as before, the denoising score matching loss is a tractable alternative:
+Theorem 22
+The score matching loss equals the denoising score matching loss up to a constant:
+LSM(θ) = LCSM(θ) + C,
+where C is independent of parameters θ. Therefore, their gradients coincide:
+∇θ LSM(θ) = ∇θ LCSM(θ).
+In particular, for the minimizer θ∗, it will hold that sθ∗ t = ∇ log pt.
+Proof. Note that the formula for ∇ log pt (Equation (38)) looks the same as the formula for utarget t (Equation (18)).
+Therefore, the proof is identical to the proof of Theorem 12 replacing utarget t with ∇ log pt.
+Example 23 (Denoising Diffusion Models: Score Matching for Gaussian Probability Paths)
+Let us instantiate the denoising score matching loss for the case of pt(x|z) = N (αtz, β2 t Id). As we derived in
+Equation (40), the conditional score ∇ log pt(x|z) has the formula
+∇ log pt(x|z) = − x − αtz β2 t . (51)
+31
+
+--- Page 32 ---
+4.3 Score Matching
+Plugging in this formula, the conditional score matching loss becomes:
+LCSM(θ) = Et∼Unif, z∼pdata , x∼pt (·|z)
+[‖‖‖‖sθ t (x) + x − αtz β2 t ‖‖‖‖ 2]
+(i)
+= Et∼Unif, z∼pdata , ϵ∼N (0,Id )
+[‖‖‖‖sθ t (αtz + βtϵ) + ϵ βt ‖‖‖‖ 2]
+= Et∼Unif, z∼pdata , ϵ∼N (0,Id )
+[ 1
+β2 t
+‖‖βtsθ t (αtz + βtϵ) + ϵ ‖‖2 ]
+where in (i) we plugged in Equation (28) and replaced x by αtz + βtϵ. Note that the network sθ t essentially
+learns to predict the noise that was used to corrupt a data sample z. This explains why the above training
+loss is called denoising score matching. It was soon realized that the above loss is numerically unstable for
+βt ≈ 0 close to zero (i.e. denoising score matching only works if you add a sufficient amount of noise). In
+some of the first works on denoising diffusion models (see Denoising Diffusion Probabilitic Models, [17]) it was
+therefore proprosed to drop the constant 1 β2 t in the loss and reparameterize sθ t into a noise predictor network
+ϵθ t : Rd × [0, 1] → Rd via:
+−βtsθ t (x) = ϵθ t (x) ⇒ LDDPM(θ) =Et∼Unif,z∼pdata ,ϵ∼N (0,Id ) [ ∥ϵθ t (αtz + βtϵ) − ϵ∥2]
+As before, the network ϵθ t essentially learns to predict the noise that was used to corrupt a data sample z. In
+Algorithm 4, we summarize the training procedure.
+Algorithm 4 Score Matching Training Procedure for Gaussian probability path
+Require: A dataset of samples z ∼ pdata, score network sθ t or noise predictor ϵθ t
+1: for each mini-batch of data do
+2: Sample a data example z from the dataset.
+3: Sample a random time t ∼ Unif[0,1].
+4: Sample noise ϵ ∼ N (0, Id)
+5: Set xt = αtz + βtϵ (General case: xt ∼ pt(·|z))
+6: Compute loss
+L(θ) =∥sθ t (xt) + ϵ βt ∥2 (General case: = ∥sθ t (xt) − ∇ log pt(xt|z)∥2)
+Alternatively: L(θ) =∥ϵθ t (xt) − ϵ∥2
+7: Update the model parameters θ via gradient descent on L(θ).
+8: end for
+Let us summarize the results of this section:
+Summary 24 (Score Functions, Score Matching, and Stochastic Sampling)
+Let pt(x|z), pt(x) be the conditional and marginal probability path. The conditional score function is given
+by ∇ log pt(x|z) and the marginal score function is given by ∇ log pt(x). For every diffusion coefficient σt ≥ 0,
+32
+
+--- Page 33 ---
+4.3 Score Matching
+the trajectories of the following SDE follow the probability path:
+X0 ∼pinit, dXt =
+[
+utarget t (Xt) + σ2 t 2 ∇ log pt(Xt) ] dt + σtdWt (52)
+⇒ Xt ∼pt (0 ≤ t ≤ 1), (53)
+where is utarget t (x) be the marginal vector field as before (see Equation (18)).
+Score Matching. To learn the marginal score function ∇ log pt(x), we can use a score network sθ t and train
+it via denoising score matching
+LCSM(θ) = Ez∼pdata , t∼Unif, x∼pt (·|z)[∥sθ t (x) − ∇ log pt(x|z)∥2] (denoising score matching loss) (54)
+Gaussian Probability Paths. For the - most important - case of a Gaussian probability path pt(x|z) =
+N (x; αtz, β2 t Id), there is no need to train sθ t and uθ t separately as we can convert them via the formula:
+uθ t (x) =atsθ t (x) + btx, at =
+(
+β2 t ˙αt αt − ˙βtβt
+)
+, bt = ˙αt αt
+After training, we can simulate the following SDE
+X0 ∼ pinit, dXt =
+[(
+1 + σ2 t
+2at
+)
+uθ t (Xt) − σ2 t bt 2at Xt ] dt + σtdWt (55)
+=
+[(
+at + σ2 t 2 ) sθ t (Xt) + btXt ] dt + σtdWt (56)
+for any diffusion coefficient σt ≥ 0 to obtain approximate samples X1 ∼ pdata. One can empirically find the
+optimal σt ≥ 0.
+33
+
+--- Page 34 ---
+5 Guidance: How To Condition on a Prompt
+So far, the generative models we considered wereunguided, e.g. an image model would simply generate some image.
+Mathematically speaking, this meant that our model returned samples from an unconditional data distribution
+pdata(z). However, in most cases, our goal is not to merely generate an arbitrary object, but to generate an object
+conditioned on some additional information. In other words, we want to guide the model to generate objects of
+a certain kind. For example, one might imagine a generative model for images which takes in a text prompt y,
+and then generates an image x that fits to the text prompt y. As discussed in Section 1, this means that we want
+to sample from pdata(z|y), that is, the guided data distribution conditioned on y. We are going to discuss this in
+this section.
+Remark 25 (Terminology)
+To avoid a notation and terminology clash with the use of the word “conditional” to refer to conditioning on
+z ∼ pdata (conditional probability path/vector field), we will make use of the term guided to refer specifically
+to conditioning on y such as a text prompt.
+5.1 Vanilla Guidance
+First, we discuss the “standard” way of how one would go about building a guided generative model. The short
+answer is as follows: We simply provide the input prompt y to the network during training and inference and do
+everything in the same way as before. We formalize this in the following. We think of a conditioning variable or
+prompt y to live in a space Y. When y corresponds to a text-prompt, for example, Y is the space of all texts.
+When y corresponds to some discrete class label, Y would be discrete. We pose no constraints on Y.
+We define a guided diffusion model to consist of a guided vector field uθ t (·|y), parameterized by some neural
+network, and a time-dependent diffusion coefficient σt, together given by
+Neural network: uθ : Rd × Y × [0, 1] → Rd, (x, y, t) ↦→ uθ t (x|y)
+Fixed: σt : [0, 1] → [0, ∞), t ↦→ σt
+Notice the difference from summary 7: we are additionally guiding uθ t with the input y ∈ Y. For any such y ∈ Y,
+samples may then be generated from such a model as follows:
+Initialization: X0 ∼ pinit ▶ Initialize with simple distribution (such as a Gaussian)
+Simulation: dXt = uθ t (Xt|y)dt + σtdWt ▶ Simulate SDE from t = 0 to t = 1.
+Goal: X1 ∼ pdata(·|y) ▶ Goal is for X1 to be distributed like pdata(·|y).
+When σt = 0, we say that such a model is a guided flow model. In the following, we restrict ourselves to flow
+matching and flow models to make things more concise but everything applies similarly to the general case.
+Next, we discuss: How would we train a guided flow model uθ t (x|y)? A simple trick might to fix our choice of
+y, and to take our data distribution as pdata(x|y). Then we have recovered the unguided generative problem as
+34
+
+--- Page 35 ---
+5.2 Classifer-Free Guidance
+Figure 11: Image generation with prompt/class y =“corgi dog”. Left: samples generated with vanilla guidance -
+the images do not fit well to the prompt. Right: samples generated with classifier guidance and w = 4. As shown,
+classifier-free guidance improves the adherence to the prompt. Figure taken from [18].
+before, and we can accordingly construct a generative model using the conditional flow matching objective, viz.,
+Ez∼pdata (·|y),x∼pt (·|z)∥uθ t (x|y) − utarget t (x|z)∥2. (57)
+Notethatthelabel y doesnotaffecttheconditionalprobabilitypath pt(·|z)ortheconditionalvectorfield utarget t (x|z)
+(although in principle, we could make it dependent). Expanding the expectation over all such choices of y, we thus
+obtain a guided conditional flow matching objective
+Lguided CFM (θ) = E(z,y)∼pdata (z,y), t∼Unif[0,1], x∼pt (·|z)∥uθ t (x|y) − utarget t (x|z)∥2. (58)
+One of the main differences between the guided objective in Equation (58) and the unguided objective from
+Equation (26) is that here we are sampling (z, y) ∼ pdata rather than just z ∼ pdata. The reason is that our data
+distribution is now, in principle, a joint distribution over e.g., both images z and text prompts y. In practice, this
+means that a PyTorch implementation of Equation (58) would involve a dataloader which returned batches of both
+z and y.
+5.2 Classifer-Free Guidance
+In theory, vanilla guidance should lead to a faithful generation procedure of pdata(·|y). However, it was soon
+empirically realized that images samples with this procedure did not fit well enough to the desired label y (see
+Figure 11). This can have a diversity of reasons: the model might underfit (i.e. we do not actually learn the true
+marginal vector field) or our data might be imperfect (e.g. text-image pairs from the world wide web have a lot
+of errors). Therefore, to truly generate samples that fit better to a prompt, we have to find a way to artificially
+reinforce the prompt variable y. The main technique for doing so is called classifier-free guidance that is widely
+used in the context of state-of-the-art diffusion models, and which we discuss next.
+35
+
+--- Page 36 ---
+5.2 Classifer-Free Guidance
+prompt-dependent
+ Scale up prompt-dependent part
+Prompt-reinforced vector field
+prompt-dependent
+ Scale up prompt-dependent part
+Prompt-reinforced vector field
+Classifier
+guidance
+Classifier-free
+guidance
+Figure 12: Illustration of classifier and classifier-free guidance. Classifier guidance decomposes the guided vector
+field utarget t (x|y) and the gradient of a classifier log pt(y|x) and scales up the classifier with guidance scale w > 1.
+Classifier-free guidance scales up the difference between both vector fields, thereby achieving the same effect but
+without having to train a separate classifier model.
+ClassifierGuidance. Forsimplicity, wewillfocushereonthecaseofGaussianprobabilitypaths. RecallfromEqua-
+tion (15) that a Gaussian conditional probability path is given by pt(·|z) = N (αtz, β2 t Id) where the noise schedulers
+αt and βt are continuously differentiable, monotonic, and satisfy α0 = β1 = 0 and α1 = β0 = 1. Further, recall
+that we can use Proposition 1 to rewrite the guided vector field utarget t (x|y) in the following form using the guided
+score function ∇ log pt(x|y)
+utarget t (x|y) = at∇ log pt(x|y) + btx, (59)
+Next, realize that pt(x|y) is a conditional density. Hence, we can use Bayes’ rule to rewrite the guided score as
+pt(x|y) = pt(x)pt(y|x) pt(y) (60)
+∇ log pt(x|y) =∇ log
+( pt(x)pt(y|x)
+pt(y)
+)
+= ∇ log pt(x) + ∇ log pt(y|x), (61)
+where we used that the gradient ∇ is taken with respect to the variable x, so that ∇ log pt(y) = 0. We may thus
+rewrite
+utarget t (x|y) = btx + at(∇ log pt(x) + ∇ log pt(y|x)) = utarget t (x) + at∇ log pt(y|x).
+Notice the shape of the above equation: The guided vector field utarget t (x|y) is a sum of the unguided vector field
+utarget t (x) plus a gradient of the likelihood pt(y|x) of the guidance variable y. As people observed that their image
+36
+
+--- Page 37 ---
+5.2 Classifer-Free Guidance
+x did not fit their prompt y well enough, it was a natural idea to scale up the contribution of the ∇ log pt(y|x)
+term, yielding
+˜ut(x|y) = utarget t (x) + wat∇ log pt(y|x), (classifier guidance) (62)
+where w > 1 is known as the guidance scale. How can we learn the term log pt(y|x)? Note that this can be
+considered as a sort of classifier of noised data (i.e. it gives the log-likelihoods of y given x). So we can simply
+learn it via supervised learning. This leads to classifier guidance [11, 43] (see Figure 12 for an illustration).
+Classifier guidance was largely superseded by classifier-free guidance, which is why we will not discuss it further
+here. However, it forms the basis for the classifier-free guidance, as we will see next. Finally, note that this is a
+heuristic: for w ̸= 1, it holds that ˜ut(x|y) ̸= utarget t (x|y), i.e. therefore not the “true” guided vector field.
+Classifier-Free Guidance. While classifier guidance is possible in principle, it comes with difficulties: The first
+thing is that we need to train a classifier alongside a flow/diffusion model - so we have 2 networks instead of 1.
+Further, if the y is high-dimensional, e.g. a text prompt and not just a class, then pt(y|x) might be very hard to
+learn and the gradient ∇ log pt(y|x) hard to obtain. For this reason, classifier-free guidance [18] was introduced.
+Classifier-free guidance results in the theoretically equivalent effect as classifier guidance but without having to
+train a separate classifier.
+To do so, we may again apply the equality
+∇ log pt(x|y) = ∇ log pt(x) + ∇ log pt(y|x)
+to obtain
+˜ut(x|y) = utarget t (x) + wat∇ log pt(y|x)
+= utarget t (x) + wat(∇ log pt(x|y) − ∇ log pt(x))
+= utarget t (x) − (wbtx + wat∇ log pt(x)) + (wbtx + wat∇ log pt(x|y))
+= (1 − w)utarget t (x) + wutarget t (x|y).
+We may therefore express the scaled guided vector field ˜ut(x|y) as the linear combination of the unguided vector
+field utarget t (x) with the guided vector field utarget t (x|y). The idea might then to to train both an unguided utarget t (x)
+(using e.g., Equation (26)) as well as a guided utarget t (x|y) (using e.g., Equation (58)), and then combine them at
+inference time to obtain ˜ut(x|y). "But wait!", you might ask, "wouldn’t we need to train two models then !?". It
+turns out that we can train both in one model: we may augment our label set with a new, additional ∅ label that
+denotes the absence of conditioning. We can then treat utarget t (x) = utarget t (x|∅). With that, we do not need to
+train a separate model to reinforce the effect of a hypothetical classifier. This approach of training a conditional and
+unconditional model in one (and subsequently reinforcing the conditioning) is known as classifier-free guidance
+(CFG) [18] (see Figure 12 for an illustration).
+Remark 26 (Derivation for general probability paths)
+37
+
+--- Page 38 ---
+5.2 Classifer-Free Guidance
+Note that the construction
+˜ut(x|y) = (1 − w)utarget t (x) + wutarget t (x|y),
+is equally valid for any choice probability path, not just a Gaussian one. When w = 1, it is straightforward
+to verify that ˜ut(x|y) = utarget t (x|y). Our derivation using Gaussian paths was simply to illustrate the intu-
+ition behind the construction, and in particular of amplifying the contribution of a hypothetical “classifier”
+∇ log pt(y|x).
+Training and Classifier-Free Guidance. We must now amend the guided conditional flow matching objective from
+Equation (58) to account for the possibility of y = ∅. The challenge is that when sampling (z, y) ∼ pdata, we will
+never obtain y = ∅. It follows that we must introduce the possibility of y = ∅ artificially. To do so, we will define
+some hyperparameter η to be the probability that we discard the original label y, and replace it with ∅. We thus
+arrive at our CFG conditional flow matching training objective
+LCFG CFM(θ) = E□∥uθ t (x|y) − utarget t (x|z)∥2 (63)
+□ = (z, y) ∼ pdata(z, y), t ∼ Unif[0, 1], x ∼ pt(·|z),replace y = ∅ with prob. η (64)
+Algorithm 5 Classifier-free guidance training for Gaussian probability path pt(x|z) = N (x; αtz, β2 t Id)
+Require: Paired dataset (z, y) ∼ pdata, neural network uθ t
+1: for each mini-batch of data do
+2: Sample a data example (z, y) from the dataset.
+3: Sample a random time t ∼ Unif[0,1].
+4: Sample noise ϵ ∼ N (0, Id)
+5: Set x = αtz + βtϵ
+6: With probability p drop label: y ← ∅
+7: Compute loss
+L(θ) =∥uθ t (x|y) − ( ˙αtz + ˙βtϵ)∥2
+8: Update the model parameters θ via gradient descent on L(θ).
+9: end for
+We summarize our findings below.
+Summary 27 (Classifier-Free Guidance for Flow Models)
+Given the unguided marginal vector field utarget t (x|∅), the guided marginal vector field utarget t (x|y), and a
+guidance scale w > 1, we define the classifier-free guided vector field ˜ut(x|y) by
+˜ut(x|y) = (1 − w)utarget t (x|∅) + wutarget t (x|y). (65)
+By approximating utarget t (x|∅) and utarget t (x|y) using the same neural network, we may leverage the following
+38
+
+--- Page 39 ---
+5.2 Classifer-Free Guidance
+Figure 13: The effect of classifier-free guidance applied at various guidance scales for the MNIST dataset of hand-
+written digits. Left: Guidance scale set to w = 1.0. Middle: Guidance scale set to w = 2.0. Right: Guidance scale
+set to w = 4.0. You will generate a similar image yourself in the lab three!
+classifier-free guidance CFM (CFG-CFM) objective, given by
+LCFG CFM(θ) = E□∥uθ t (x|y) − utarget t (x|z)∥2 (66)
+□ = (z, y) ∼ pdata(z, y), t ∼ Unif[0, 1], x ∼ pt(·|z),replace y = ∅ with prob. η (67)
+In plain English, LCFG CFM might be approximated by
+(z, y) ∼ pdata(z, y) ▶ Sample (z, y) from data distribution.
+t ∼ Unif[0, 1) ▶ Sample t uniformly on [0, 1).
+x ∼ pt(x|z) ▶ Sample x from the conditional probability path pt(x|z).
+with prob. η, y ← ∅ ▶ Replace y with ∅ with probability η.
+ˆLCFG CFM(θ) = ∥uθ t (x|y) − utarget t (x|z)∥2 ▶ Regress model against conditional vector field.
+At inference time, for a fixed choice of y, we may sample via
+Initialization: X0 ∼ pinit(x) ▶ Initialize with simple distribution (such as a Gaussian)
+Simulation: dXt = ˜uθ t (Xt|y)dt ▶ Simulate ODE from t = 0 to t = 1.
+Samples: X1 ▶ Goal is for X1 to adhere to the guiding variable y.
+Note that the distribution of X1 is not necessarily aligned with X1 ∼ pdata(·|y) anymore if we use a weight w > 1.
+However, empirically, this shows better alignment with conditioning. Classifier-free guidance is therefore a heuristic
+that is predominantly justified by its excellent empirical results. In fact, almost any image or video that you see that
+is AI-generated relied heavily on classifier-free guidance w ≥ 4. In Figure 11, we illustrate class-based classifier-free
+guidance on 128x128 ImageNet, as in [18]. Similarly, in Figure 13, we visualize the affect of various guidance scales
+w when applying classifier-free guidance to sampling from the MNIST dataset of handwritten digits.
+39
+
+--- Page 40 ---
+5.2 Classifer-Free Guidance
+Remark 28 (Guidance for Diffusion Models)
+It is straight-forward to extend the discussion from flow models to diffusion models. One simply replaces uθ t (x|y)
+by ˜uθ t (x|y) and samples using SDEs as discussed in Section 4.
+40
+
+--- Page 41 ---
+6 Building Large-Scale Image or Video Generators
+In the previous sections, we learned how to train a flow matching or diffusion model to sample from a distribution
+pdata(x|y). This recipe is general and can be applied to a variety of different data types and applications. In
+this section, we examine in depth the particular cases of large-scale image and video generation, and including
+well-known models such as FLUX 2.0, Stable Diffusion 3, Nano Banana and VEO-3 or Meta Movie Gen Video.
+Finally, we’ll apply what we’ve learned so far in the lab to build our own version of such models from scratch! This
+section is broadly arranged as follows:
+1. Neuralnetworkarchitectures: Wefirstdiscusshowrawconditioninginput, includingthetime t, andguidance
+variable yraw (i.e., a discrete class label or raw text), is converted, or embedded into a vector-valued form
+digestible by the model uθ t (x|y) itself. Then we discuss popular architectural choices for uθ t (x|y), including
+the U-Net and diffusion transformer.
+2. Latent Space: We discuss variational autoencoders, which allow for generative modeling in a lower dimen-
+sional latent space, thereby enabling ultra high-resolution image generation.
+3. Case Studies: Finally, we will examine in depth the two state-of-the-art image and video models mentioned
+above - Stable Diffusion and Meta MovieGen - to give you a taste of how things are done at scale.
+6.1 Neural Network Architectures
+Let us first turn our attention toward the design of scalable neural network architectures for flow and diffusion
+models targeting image-like modalities (e.g., images and videos). Specifically, we’ll explore how the task of the
+(guided) vector field uθ t (x|y) with parameters θ is implemented in practice. Note that the neural network must
+have 3 inputs: a vector x ∈ Rd, a conditioning variable y ∈ Y, and a time value t ∈ [0, 1], as well as one output, a
+vector uθ t (x|y) ∈ Rd. For low-dimensional distributions (e.g. the toy distributions we have seen in previous sections),
+it is sufficient to parameterize uθ t (x|y) as a multi-layer perceptron (MLP), otherwise known as a fully connected
+neural network. That is, in this simple setting, a forward pass through uθ t (x|y) would involve concatenating our
+input x, y, and t, and passing them through an MLP. However, for complex, high-dimensional distributions, such as
+those over images, videos, and proteins, an MLP will likely not suffice, and it is common to use special, application-
+specific architectures. For the remainder of this subsection, we will consider the case of images (and by extension,
+videos). First, we’ll consider how the raw conditioning information - the time t and the conditioning variable y
+- are embedded into a vector-valued form digestible by the actual model. Second, we’ll consider two common
+architectural architectural choices for such a model: the U-Net [38, 17, 22, 11], and the diffusion transformer
+(DiT) [12, 30, 28].
+6.1.1 Embedding the Conditioning Variables
+Embedding Time. For simple toy models, concatenating the raw value of t to the input is sufficient to train a
+reasonably performant network. In practice, the scalar time is often embedded in a higher dimensional space using
+Fourier features, allowing the model to more faithfully capture high-frequency time dependence [46]. Explicitly,
+41
+
+--- Page 42 ---
+6.1 Neural Network Architectures
+the featurization is given by
+TimeEmb(t) =
+√
+2
+d
+[
+cos(2πw1t) · · · cos(2πwd/2t) sin(2πw1t) · · · sin(2πwd/2t)
+]T
+, (68)
+where the frequencies wi are set in the following way
+wi = wmin
+( wmax
+wmin
+) i−1
+d/2−1
+, i = 1, . . . , d/2. (69)
+This choice of TimeEmb is a standard choice but this exact form is not strictly necessary. Rather, the above
+is simply a convenient way of obtaining a normed embedding of dimension d, i.e. ∥TimeEmb(t)∥ = 1 (because
+sin2 + cos2 = 1).
+Embedding Class Labels. When yraw ∈ Y ≜ {0, . . . , N } is just a class label, then it is often easiest to simply
+learn a separate embedding vector for each of the N + 1 possible values of yraw, and set y to this embedding vector.
+One would consider the parameters of these embeddings to be included in the parameters of uθ t (x|y), and would
+therefore learn these during training.
+Embedding Textual Input When yraw is a text-prompt, the situation is more complex, and approaches largely
+rely on frozen, pre-trained models. Such models are trained to embed a discrete text input into a continuous vector
+that captures the relevant information. One such model is known as CLIP (Contrastive Language-Image Pre-
+training). CLIP is trained to learn a shared embedding space for both images and text-prompts, using a training
+loss designed to encourage image embeddings to be close to their corresponding prompts, while being farther from
+the embeddings of other images and prompts [34]. We might therefore take y = CLIP(yraw) ∈ RdCLIP to be the
+embedding produced by a frozen, pre-trained CLIP model. In certain cases, it may be undesirable to compress the
+entire sequence into a single representation. In this case, one might additionally consider embedding the prompt
+using a pre-trained transformer so as to obtain a sequence of embeddings. It is also common to combine multiple
+such pretrained embeddings when conditioning so as to simultaneously reap the benefits of each model [14, 33].
+For our purposes, one can simply assume that after applying such a model the prompt embedding has shape
+PromptEmbed(yraw) ∈ RS×k
+6.1.2 Diffusion Transformers
+Before we dive into the specifics of these architectures, let us recall from the introduction that an image is simply
+a vector x ∈ RCimage ×H×W . Here Cimage denotes the number of channels (an RGB image typically would have
+Cinput = 3 color channels), and H and W respectively denote the height and width of the image in pixels. One
+particularly prominent architectural class are so-called diffusion transformers (DiTs), and their variants, which use
+the attention mechanism to construct the network [49, 30, 28]. There are different flavors of diffusion transformers.
+We explain here a generic design, and note though that specific instantiations of DiTs might differ depending on
+model and application. For the remainder of this section, we will use d to denote the hidden dimension, L to
+denote the number of transformer layers, and h to denote the number of heads per layer. Diffusion transformers
+are based on vision transformers (ViTs), whose main idea is essentially to divide up an image into patches, embed
+42

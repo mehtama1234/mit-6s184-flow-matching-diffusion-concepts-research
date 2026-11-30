@@ -1,0 +1,604 @@
+--- Page 57 ---
+7.1 Continuous-Time Markov chain (CTMC) models
+One can check that ˜pt+h|t(y|x) is indeed a valid probability distribution for small h by the conditions we imposed
+on the rate matrix. Therefore, we can approximately sample the next point via
+Xt+h ∼ ˜pt+h|t(·|x) = (1y=x + hQt(y|x))y∈S (88)
+As the above is just a discrete distribution, we can sample from it easily via standard methods. This is a simple
+way to simulate a CTMC.
+CTMC model. Next, let us define how we can a parameterize a CTMC in a neural network. A CTMC model (or
+discrete diffusion model) is given by an initial distribution pinit over S and a neural network Qθ t with parameters
+θ such that for every input x ∈ S the model returns a single column of the rate matrix
+x ↦→ {Qθ t (y|x)}y∈S
+We want the model to return an entire column because we require it for simulation of the CTMC (Equation (88)),
+i.e. sampling the next state.
+One complication with the above model is that the space S can be very large. In particular, |S| = V d where
+V is our vocabulary size and d is the sequence length. This exponential growth makes it basically impossible to
+store an entire column of the rate matrix in memory - {Qθ t (y|x)}y∈S could never be represented in a computer.
+Therefore, we have to constrain the model. Specifically, almost all CTMC models are factorized (see Figure 18),
+which is effectively a sparsity constraint. Specifically, a factorized CTMC model is given by a CTMC model Qθ t
+such that for all y = (y1, · · · , yd), x = (x1, · · · , xd) ∈ S = V d it holds
+Qθ t (y|x) = 0 whenever yi ̸= xi for more than one position i
+We call all y that differ from x in at most one token the neighbors N (x) of x. We can write such a factorized
+CTMC model as
+x ↦→ {Qθ t (y|x)}y∈N (x) =
+
+
+Qθ t (v1, 1|x) · · · Qθ t (vV , 1|x)
+· · ·
+Qθ t (v1, d|x) · · · Qθ t (vV , d|x)
+
+
+where Qt(y|x) = Qθ t (vi, j|x) now gives the rate of going from x = (x1, · · · , xd) to the neighbor of x that we obtain
+swapping out the j-th element with vi, i.e. y = (x1, · · · , xj−1, vi, xj+1, · · · , xd). Each row corresponds to a rate
+matrix per position i = 1, · · · , d, i.e. we require
+Qθ t (v, i|x) ≥ 0 if v ̸= xi, Qt(xi, i|x) = − ∑
+v̸=xi
+Qθ t (v, i|x)
+We can enforce these conditions on the output of a neural network easily, e.g. one can use a transformer model
+on sequence length d with output dimension V. Note also that the factorized rate matrix makes the output shape
+d × V - this size increases linearly in the dimension (as opposed to exponentially).
+Simulating a CTMC model. To sample from a CTMC model, we sample X0 ∼ pinit and perform an iteration
+where we sample the next state according to Equation (88). We present an algorithm in Algorithm 7. As shown
+57
+
+--- Page 58 ---
+7.1 Continuous-Time Markov chain (CTMC) models
+General Rate Matrix Factorized Rate Matrix
+Figure 18: Illustration of a factorized CTMC model. Factorized CTMCs have only non-zero rates (Qt(y|x) ̸= 0) if
+the start and end point differ by only one dimension (here, d = 2). Figure taken from [26].
+there, for factorized CTMC models, one can use a parallel per-token Euler approximation, where each token is
+updated independently during a small step h > 0. This approximation agrees with the full CTMC Euler step up
+to first order in h, but allows for a O(h2) probability of simultaneous updates to multiple tokens.
+Algorithm 7 Sampling from a Factorized CTMC Model
+Require: Rate network Qθ t (factorized), initial distribution pinit, number of steps n
+1: Set t ← 0, step size h ← 1 n
+2: Draw a sample X0 ∼ pinit, where X0 = (X (1) 0 , . . . , X (d) 0 ) ∈ V d
+3: for i = 1, . . . , n do
+4: Compute factorized jump rates {qj (v)}j=1..d, v∈V ← Qθ t (· | Xt)
+5: for j = 1, . . . , d (in parallel) do
+6: x ← X (j) t {current token at position j}
+7: Define the per-position Euler transition probabilities ˜pj,t(· | X (j) t = x) by
+˜pj,t(v | x) =
+
+
+
+h qj (v), v ̸= x,
+1 − h ∑
+v′ ∈V\{x}
+qj (v′), v = x.
+8: Sample X (j) t+h ∼ Categorical({˜pj,t(v | x)}v∈V )
+9: end for
+10: Set t ← t + h
+11: end for
+12: return X1
+58
+
+--- Page 59 ---
+7.2 Training CTMC models
+7.2 Training CTMC models
+We next discuss how to learn CTMC models. The principles are the same as for flow matching: (1) We construct
+a probability path interpolating between noise and data. (2) We derive a conditional rate matrix and marginal
+rate matrix. (3) We learn the marginal rate matrix in a simulation-free manner. We will explain this recipe now
+step-by-step.
+In this section, the data distribution pdata is a distribution over S characterized by a probability mass function.
+Namely, pdata : S → R≥0, z ↦→ pdata(z) with ∑ z∈S pdata(z) = 1. We do not know pdata but we access to samples
+z ∼ pdata during training in form of a data set. For example, all texts on the world wide web. Our goal is to learn
+to generate samples z ∼ pdata. Our goal is to train the CTMC model Qθ t such that
+X0 ∼ pinit, Xt CTMC of Qθ t ⇒ X1 ∼ pdata
+So as you might realize, this is no different from the Euclidean case Rd (see Sections 2 and 3), just that we use a
+CTMC model instead of a flow/diffusion model.
+7.2.1 Conditional and Marginal Probability Path
+We define δz (x) to be function such that δz (x) = 0 if x ̸= z and δz (x) = 1 if x = z. A (discrete) conditional
+probability path is given by set of distributions pt(x|z) for x, z ∈ S and 0 ≤ t ≤ 1 such that
+p0(·|z) = pinit, p1(·|z) = δz
+So similar to the Euclidean case, a discrete conditional probability path interpolates between a distribution that is
+independent of z to a distribution that has all mass on z. A (discrete) marginal probability path is then given by
+pt(x) =
+∑
+z∈S
+pt(x|z)pdata(z)
+One can easily check that the marginal probability path interpolates “noise” and data:
+p0 = pinit, p1 = pdata (89)
+Example 35 (Factorized mixture path (independent noising per token))
+Let S = V d and let pinit(x) = ∏d j=1 p(j) init(xj ) be a factorized initial distribution. Fix a scheduler 0 ≤ κt ≤ 1
+such that κ0 = 0, κ1 = 1 with d dt ˙κt ≥ 0. Define the conditional path by
+pt(x|z) =
+d∏
+j=1
+[
+(1 − κt) p(j) init(xj ) + κt δzj (xj ) ] .
+59
+
+--- Page 60 ---
+7.2 Training CTMC models
+Equivalently, one can sample x ∼ pt(· | z) by drawing i.i.d. masks mj = 0, 1 and noise ξj ∼ p(j) init, then setting
+mj ∼ Bernoulli(κt), ξj ∼ p(j) init
+xj = mj zj + (1 − mj ) ξj , j = 1, . . . , d
+x = (x1, · · · , xd)
+We call the above the factorized mixture path. The above procedure effectively “destroys” the j-th token
+independently for each position in the sequence with a probability 1 − κt, i.e. for t = 0 1 − κt = 1 and all
+information is destroyed and for t = 1 it holds that 1 − κt = 0 and no information is destroyed. Note that this
+is similar to the Gaussian probability path Example 8 in the sense that information is destroyed progressively
+with a speed determined by a scheduler κt. However, it is also different from the Gaussian probability path
+as the factorized mixture path does not move/transports probability mass (there is no direction as we are in
+discrete space) - it simply fades in one distribution and fades out another.
+Conditional prob. path
+t = 0.00
+ t = 0.25
+ t = 0.50
+ t = 0.75
+ t = 1.00
+Marginal prob. path
+Figure 19: Illustration of a discrete probability path for d = 2. Top row: Conditional probability path interpolating
+between initial distribution and Dirac distribution. Bottom row: Interpolation between initial distribution and data
+distribution (here, chess board pattern). Note the similarity and differences to Figure 5: Here, the probability path
+is “teleported” (we downweigh the initial distribution and upweight the terminal distribution).
+7.2.2 Conditional and Marginal Rate Matrix
+As a next step, we will now construct the training target of discrete flow matching. First, we construct a conditional
+rate matrix - the analogue to the conditional vector field for flow matching. Let Qz t (y|x) be a rate matrix for every
+data point z ∈ S. Then we call it a conditional rate matrix if
+X0 ∼ pinit, Xt CTMC of Qz t ⇒ Xt ∼ pt(·|z)
+60
+
+--- Page 61 ---
+7.2 Training CTMC models
+In other words, the conditional rate matrix is such that its CTMC “follows” the conditional probability path. The
+conditional rate matrix serves as a building block to construct the marginal rate matrix that follows the marginal
+probability path:
+Theorem 36 (Discrete marginalization trick)
+The marginal rate matrix defined by
+Qt(y|x) =
+∑
+z∈S
+Qz t (y|x) pt(x|z)pdata(z) pt(x) = ∑ z∈S Qz t (y|x)p1|t(z|x) where p1|t(z|x) := pt(x|z)pdata(z) pt(x) (90)
+is a valid rate matrix and fulfills the following condition:
+X0 ∼ pinit, Xt CTMC of Qt ⇒ Xt ∼ pt
+In particular, X1 ∼ pdata by Equation (89), i.e. the CTMC of the marginal rate matrix converts noise to data.
+To prove this statement, we need a fundamental equation for CTMCs, the so-called Kolmogorov Forward equation:
+Proposition 2 (Kolmogorov Forward Equation)
+Let pt be a set of distributions on S for every 0 ≤ t ≤ 1. Further, let Xt be a CTMC with matrix Qt and initial
+distribution p0. Then Xt ∼ pt for all 0 ≤ t ≤ 1 if and only if the Kolmogorov Forward Equation (KFE) holds:
+d
+dt pt(x) =
+∑
+y∈S
+Qt(x|y)pt(y)
+Proof of KFE. To show that the KFE is necessary, assume that pt(x) are the true marginals of the CTMC, i.e.
+Xt ∼ pt for every 0 ≤ t ≤ 1. Then we can compute:
+d
+dt pt(x)
+(i)
+= d dh |h=0 pt+h(x)
+(ii)
+= d dh |h=0 ∑ y pt+h|t(x|y)pt(y)
+(iii)
+=
+∑
+y
+d
+dh |h=0
+pt+h|t(x|y)pt(y)
+(iv)
+=
+∑
+y
+Qt(x|y)pt(y)
+where in (i) we simple use a time offset, in (ii) we use the definition of the transition probabilities, in (iii) we swap
+sum and derivative, and in (iv) we use the definition of the rate matrix (see Equation (87)).
+Next, to show that the KFE is sufficient, we can rewrite the KFE in matrix form:
+d
+dt pt = Qtpt
+where in this equation we consider pt = (pt(x))x∈S as a vector and Qt = (Qt(y|x))x,y∈S as a matrix. Note that the
+above is a linear ODE over vector space RS . Its initial condition is fixed by p0 as stated in the theorem. Therefore,
+61
+
+--- Page 62 ---
+7.2 Training CTMC models
+if any other set of marginals qt fulfills this equation, we know that by the uniqueness of ODEs (see Theorem 3)
+that we can conclude that qt = pt. This shows that the KFE is also sufficient.
+Proof of Theorem 36. Using the KFE, it remains to show that marginal rate matrix defined as in the theorem (see
+Equation (90)) fulfills the KFE:
+d
+dt pt(x)
+(i)
+= d dt ∑ z∈S pt(x|z)pdata(z)
+(ii)
+=
+∑
+z∈S
+d
+dt pt(x|z)pdata(z)
+(iii)
+=
+∑
+z∈S
+
+∑
+y∈S
+Qz t (x|y)pt(y|z)
+
+ pdata(z)
+(iv)
+=
+∑
+y∈S
+pt(y)
+[∑
+z∈S
+Qz t (x|y) pt(y|z)pdata(z) pt(y)
+]
+(v)
+=
+∑
+y∈S
+pt(y)Qt(x|y)
+where (i) follows by the definition of the marginal probability path, in (ii) we swap the sum and the derivative, in
+(iii) we use the KFE on the conditional rate matrix, in (iv) we multiply and divide by pt(y), and in (v) we use
+the definition of the marginal rate matrix Qt(y|x). This shows that the KFE is fulfilled. The statement follows by
+Proposition 2.
+Let us now derive a concrete example of a conditional rate matrix for the factorized mixture path.
+Example 37 (Conditional rate matrix for factorized mixture path)
+Set d dt κt = ˙κt. The factorized mixture path has a factorized conditional rate matrix given by
+Qz t (y|x) = (Qz t (vi, j|xj ))vi ,j
+Qz t (vi, j|xj ) = ˙κt 1 − κt (δzj (vi) − δxj (vi))
+= ˙κt
+1 − κt
+
+
+
+0 if xj = zj
+1 if vi = zj , xj ̸= zj
+0 if vi ̸= zj , xj ̸= zj
+−1 if vi = xj , xj ̸= zj
+Note that this is a very simple rate matrix: It only allows for jumps to z j - i.e. if any token j is updated, it
+must jump to the token value of the terminal data point z = (z1, · · · , zd) - and it only jumps to zj if we are
+not yet there.
+Proof. We note that the factorized mixture path completely factorizes into independent components and so
+does the suggested conditional rate matrix. Therefore, we can without loss of generality assume that d = 1. So
+62
+
+--- Page 63 ---
+7.2 Training CTMC models
+we just do the calculation per dimension. Then, we can derive:
+d
+dt pt(x|z)
+(i)
+= d dt [(1 − κt)pinit(x) + κtδz (x)]
+(ii)
+= ˙κtδz (x) − ˙κtpinit(x)
+(iii)
+= ˙κt
+1 − κt
+(δz (x) − [(1 − κt)pinit(x) + κtδz (x)])
+(iv)
+= ˙κt
+1 − κt
+(δz (x) − pt(x|z))
+(v)
+= ˙κt
+1 − κt
+δz (x) (1 − pt(x|z)) + ˙κt 1 − κt (δz (x) − 1)pt(x|z)
+(vi)
+=
+∑
+y̸=x
+˙κt
+1 − κt
+δz (x)pt(y|z) + ˙κt 1 − κt (δz (x) − 1)pt(x|z)
+(vii)
+=
+∑
+y̸=x
+Qz t (x|y)pt(y|z) + Qz t (x|x)pt(x|z)
+(viii)
+=
+∑
+y∈S
+Qz t (x|y)pt(y|z)
+where (i) uses the definition of the factorized mixture path for d = 1, (ii) is obtained by taking derivatives and
+setting d dt κt = ˙κt, (iii) follows by simple algebra, (iv) by the definition of the factorized mixture path, (v) by
+simple algebra, (vi) follows by the definition the fact that ∑ y∈S pt(y|z) = 1, (vii) by the definition of the rate
+matrix, and (viii) by simple algebra. The above shows that the KFE is fulfilled and therefore the statement
+follows.
+7.2.3 Learning the Marginal Rate Matrix
+In this section, we derive the fundamental algorithm for training CTMC models. By Theorem 36, training a CTMC
+model Qθ t (y|x) can be achieved by learning the marginal rate matrix.
+In this section, we now restrict ourselves to the factorized mixture path (see Example 35) as this is the path
+most discrete diffusion/flow matching models use so far. In this case, the marginal rate matrix has a very intuitive
+shape:
+Theorem 38 (Marginalization trick for factorized mixture path)
+The marginal rate matrix of the factorized mixture path is factorized and has the form
+Qt(vi, j|x) = ˙κt 1 − κt (p1|t(zj = vi|x) − δxj (vi))
+where p1|t(zj = vi|x) is the conditional probability of the j-th position (j-th token in the sequence) being equal
+to vi given the full noisy sequence x.
+Proof. The marginal rate matrix is given by
+Qt(y|x) =
+∑
+z∈S
+Qz t (y|x)p1|t(z|x) (91)
+63
+
+--- Page 64 ---
+7.2 Training CTMC models
+Now, whenever y and x are not neighbors (differ by more than one token), Qz t (y|x) = 0 for every z. Therefore, also
+Qt(y|x) = 0 in this case. This shows that marginal rate matrix factorizes as well. It then holds that
+Qt(vi, j|x) =
+∑
+z∈S
+Qz t (vi, j|x)p1|t(z|x) (92)
+(i)
+=
+∑
+z∈S
+˙κt
+1 − κt
+(δzj (vi) − δxj (vi))p1|t(z|x) (93)
+(ii)
+= ˙κt
+1 − κt
+(∑
+z∈S
+δzj (vi)p1|t(z|x) − δxj (vi)
+)
+(94)
+(iii)
+= ˙κt
+1 − κt
+(
+p1|t(zj = vi|x) − δxj (vi)
+)
+(95)
+where (i) follows by the formula for the conditional rate matrix (see Example 37), (ii) follows by the fact that∑
+z∈S p1|t(z|x) = 1, and (iii) follows by marginalization. This finishes the proof.
+Theprevioustheoremisremarkable: Themarginalratematrixiseffectivelyareparameterizationoftheprobabilities
+p1|t(zj = vi|x). This is effectively nothing else than learning a classifier for each token position j = 1, . . . , d. In
+other words, we can simply define a denoising probabilities network as
+pθ 1|t : x|{z}
+network input
+↦→ (pθ 1|t(zj = vi|x))j=1,··· ,d,vi ∈V
+| {z }
+network output
+Note that the network output has shape d × V. One can obtain probabilities per token position via simple
+softmax layer. The network itself can be a standard sequence-to-sequence network, e.g. a transformer works (see
+Section 6.1.2).
+Asthisissimplyaclassifierperposition j, wecantrainsuchanetworkviathecross-entropylossper j = 1, · · · , d.
+This leads to the Discrete Flow Matching loss given by
+LDFM(θ) = Ez∼pdata ,t∼Unif[0,1] ,x∼pt (·|z)
+
+
+d∑
+j=1
+− log pθ 1|t(zj |x)
+
+
+This is remarkable: To train a generative model, all we need to do is to train a classifier model per position j.
+In the same way as continuous flow matching reduced to simple regression (see Section 3), discrete flow matching
+and discrete diffusion models reduce to simple classification training. In Algorithm 8, we summarize the training
+algorithm. Post-training, we can sample via Algorithm 7.
+Example 39 (Masked Diffusion Language Model)
+A specific case of the above method is masked diffusion language models (MDLMs). The idea of MDLMs
+is that we can extend the vocabulary of tokens V = {v1, · · · , vV } with a new token [mask] that indicates that
+this token is missing (or was masked). Specifically, we set V = {v1, · · · , vV ,[mask]} and the initial point is
+simply [mask]d, i.e. the sequence that is all-masked. Formally, this means setting pinit = δ[mask]d in the above
+framework. The sampling procedure is illustrated in Figure 20.
+64
+
+--- Page 65 ---
+7.2 Training CTMC models
+Algorithm 8 Training factorized CTMC Model (Discrete Diffusion)
+Require: Dataset of sequences z ∼ pdata with z = (z1, . . . , zd) ∈ V d;
+initial (noise) token marginals p(j) init on V; schedule κt ∈ [0, 1];
+posterior network fθ returning per-position logits over V; optimizer Opt
+1: for each training iteration do
+2: Sample a data point z ∼ pdata
+3: Sample time t ∼ Unif[0, 1] and compute κ ← κt
+4: Sample a noisy state x ∼ pt(· | z) (factorized mixture path):
+5: for j = 1, . . . , d (in parallel) do
+6: Sample mask mj ∼ Bernoulli(κ)
+7: Sample noise token ξj ∼ p(j) init
+8: Set xj ← mj zj + (1 − mj ) ξj
+9: end for
+10: x ← (x1, . . . , xd)
+11: Predict terminal-token posteriors via logits from the network:
+ℓj (·) ← fθ (x, t)j ⇒ pθ 1|t(v | x)j = Softmax ( ℓj ) (v)
+12: Discrete Flow Matching loss (token-wise NLL of z):
+LDFM(θ) ←
+d∑
+j=1
+[
+− log pθ 1|t(zj | x)j
+]
+13: Update parameters: θ ← Opt.step
+(
+∇θ LDFM(θ)
+)
+14: end for
+t = 0 [MASK] [MASK] [MASK] [MASK] [MASK] [MASK] [MASK]
+t = 0.25 [MASK] [MASK] [MASK] on [MASK] [MASK] [MASK]
+t = 0.75 [MASK] cat [MASK] on the mat [MASK]
+t = 1 The cat sat on the mat .
+Figure 20: Illustration of the trajectory of a Masked Diffusion Language Model.
+This completes now a full pipeline of training and sampling CTMC models that allows us to generate discrete
+sequences such as text. Current state-of-the-art discrete diffusion models [4] use the recipe described in this work,
+with neural networks (usually transformers) trained on web-scale data.
+65
+
+--- Page 66 ---
+Remark 40 (Generator Matching)
+You may wonder why the principles of flow/diffusion models could be translated so seamlessly to discrete state
+spaces. As it turns out, the principles of flow matching are not unique to flows or even CTMCs. Rather, these
+are general learning principles for constructing generative models with Markov processes. This idea leads to
+the Generator Matching framework [19], a framework that extends and unifies both discrete and continuous
+flow and diffusion models into one. A generator is a generalization of a vector field ut and a rate matrix Qt.
+Markov processes and generators can be built for any data modality and state spaces. For example, you can
+build models for smooth manifolds [8, 10] (e.g. geometric data), mixed state spaces (e.g. joint text and image
+generation) [6], and other Markov processes such as jump processes [19, 7].
+8 References
+[1] Michael S Albergo, Nicholas M Boffi, and Eric Vanden-Eijnden. “Stochastic interpolants: A unifying frame-
+work for flows and diffusions”. In: arXiv preprint arXiv:2303.08797 (2023).
+[2] Brian DO Anderson. “Reverse-time diffusion equation models”. In: Stochastic Processes and their Applications
+12.3 (1982), pp. 313–326.
+[3] Yogesh Balaji et al. eDiff-I: Text-to-Image Diffusion Models with an Ensemble of Expert Denoisers. 2023.
+arXiv: 2211.01324 [cs.CV]. url: https://arxiv.org/abs/2211.01324.
+[4] Tiwei Bie et al. “Llada2. 0: Scaling up diffusion language models to 100b”. In: arXiv preprint arXiv:2512.15745
+(2025).
+[5] Andrew Campbell et al. “A continuous time framework for discrete denoising models”. In: Advances in Neural
+Information Processing Systems 35 (2022), pp. 28266–28279.
+[6] Andrew Campbell et al. “Generative flows on discrete state-spaces: Enabling multimodal flows with applica-
+tions to protein co-design”. In: arXiv preprint arXiv:2402.04997 (2024).
+[7] Andrew Campbell et al. “Trans-dimensional generative modeling via jump diffusion models”. In: Advances in
+Neural Information Processing Systems 36 (2023), pp. 42217–42257.
+[8] RickyTQChenandYaronLipman.“Flowmatchingongeneralgeometries”.In:arXiv preprint arXiv:2302.03660
+(2023).
+[9] Earl A Coddington, Norman Levinson, and T Teichmann. Theory of ordinary differential equations. 1956.
+[10] Valentin De Bortoli et al. “Riemannian score-based generative modelling”. In: Advances in neural information
+processing systems 35 (2022), pp. 2406–2422.
+[11] Prafulla Dhariwal and Alex Nichol. Diffusion Models Beat GANs on Image Synthesis. 2021. arXiv: 2105.05233
+[cs.LG]. url: https://arxiv.org/abs/2105.05233.
+[12] Alexey Dosovitskiy. “An image is worth 16x16 words: Transformers for image recognition at scale”. In: arXiv
+preprint arXiv:2010.11929 (2020).
+[13] Alexey Dosovitskiy et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale.
+2021. arXiv: 2010.11929 [cs.CV]. url: https://arxiv.org/abs/2010.11929.
+66
+
+--- Page 67 ---
+[14] Patrick Esser et al. Scaling Rectified Flow Transformers for High-Resolution Image Synthesis. 2024. arXiv:
+2403.03206 [cs.CV]. url: https://arxiv.org/abs/2403.03206.
+[15] Lawrence C Evans. Partial differential equations. Vol. 19. American Mathematical Society, 2022.
+[16] Itai Gat et al. “Discrete flow matching”. In: Advances in Neural Information Processing Systems 37 (2024),
+pp. 133345–133385.
+[17] Jonathan Ho, Ajay Jain, and Pieter Abbeel. “Denoising diffusion probabilistic models”. In: Advances in neural
+information processing systems 33 (2020), pp. 6840–6851.
+[18] Jonathan Ho and Tim Salimans. Classifier-Free Diffusion Guidance. 2022. arXiv: 2207.12598 [cs.LG]. url:
+https://arxiv.org/abs/2207.12598.
+[19] Peter Holderrieth et al. “Generator matching: Generative modeling with arbitrary markov processes”. In:
+arXiv preprint arXiv:2410.20587 (2024).
+[20] Peter Holderrieth et al. “GLASS Flows: Transition Sampling for Alignment of Flow and Diffusion Models”.
+In: arXiv preprint arXiv:2509.25170 (2025).
+[21] Arieh Iserles. A first course in the numerical analysis of differential equations. Cambridge university press,
+2009.
+[22] Alexia Jolicoeur-Martineau et al. “Adversarial score matching and improved sampling for image generation”.
+In: arXiv preprint arXiv:2009.05475 (2020).
+[23] Tero Karras et al. “Elucidating the design space of diffusion-based generative models”. In: Advances in Neural
+Information Processing Systems 35 (2022), pp. 26565–26577.
+[24] Samuel Lavoie et al. Modeling Caption Diversity in Contrastive Vision-Language Pretraining. 2024. arXiv:
+2405.00740 [cs.CV]. url: https://arxiv.org/abs/2405.00740.
+[25] Yaron Lipman et al. “Flow matching for generative modeling”. In: arXiv preprint arXiv:2210.02747 (2022).
+[26] Yaron Lipman et al. “Flow Matching Guide and Code”. In: arXiv preprint arXiv:2412.06264 (2024).
+[27] Xingchao Liu, Chengyue Gong, and Qiang Liu. “Flow straight and fast: Learning to generate and transfer
+data with rectified flow”. In: arXiv preprint arXiv:2209.03003 (2022).
+[28] Nanye Ma et al. “Sit: Exploring flow and diffusion-based generative models with scalable interpolant trans-
+formers”. In: arXiv preprint arXiv:2401.08740 (2024).
+[29] Xuerong Mao. Stochastic differential equations and applications. Elsevier, 2007.
+[30] William Peebles and Saining Xie. Scalable Diffusion Models with Transformers. 2023. arXiv: 2212.09748
+[cs.CV]. url: https://arxiv.org/abs/2212.09748.
+[31] Ethan Perez et al. “Film: Visual reasoning with a general conditioning layer”. In: Proceedings of the AAAI
+conference on artificial intelligence. Vol. 32. 1. 2018.
+[32] Lawrence Perko. Differential equations and dynamical systems. Vol. 7. Springer Science & Business Media,
+2013.
+[33] Adam Polyak et al. Movie Gen: A Cast of Media Foundation Models. 2024. arXiv: 2410.13720 [cs.CV]. url:
+https://arxiv.org/abs/2410.13720.
+67
+
+--- Page 68 ---
+[34] Alec Radford et al. Learning Transferable Visual Models From Natural Language Supervision. 2021. arXiv:
+2103.00020 [cs.CV]. url: https://arxiv.org/abs/2103.00020.
+[35] Colin Raffel et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. 2023.
+arXiv: 1910.10683 [cs.LG]. url: https://arxiv.org/abs/1910.10683.
+[36] Robin Rombach et al. High-Resolution Image Synthesis with Latent Diffusion Models. 2022. arXiv: 2112.10752
+[cs.CV]. url: https://arxiv.org/abs/2112.10752.
+[37] Robin Rombach et al. “High-resolution image synthesis with latent diffusion models”. In: Proceedings of the
+IEEE/CVF conference on computer vision and pattern recognition. 2022, pp. 10684–10695.
+[38] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. “U-net: Convolutional networks for biomedical image
+segmentation”. In: Medical image computing and computer-assisted intervention–MICCAI 2015: 18th inter-
+national conference, Munich, Germany, October 5-9, 2015, proceedings, part III 18. Springer. 2015, pp. 234–
+241.
+[39] Chitwan Saharia et al. Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding.
+2022. arXiv: 2205.11487 [cs.CV]. url: https://arxiv.org/abs/2205.11487.
+[40] Simo Särkkä and Arno Solin. Applied stochastic differential equations. Vol. 10. Cambridge University Press,
+2019.
+[41] Jascha Sohl-Dickstein et al. “Deep unsupervised learning using nonequilibrium thermodynamics”. In: Inter-
+national conference on machine learning. PMLR. 2015, pp. 2256–2265.
+[42] Yang Song and Stefano Ermon. “Generative modeling by estimating gradients of the data distribution”. In:
+Advances in neural information processing systems 32 (2019).
+[43] Yang Song et al. Score-Based Generative Modeling through Stochastic Differential Equations. 2021. arXiv:
+2011.13456 [cs.LG]. url: https://arxiv.org/abs/2011.13456.
+[44] Yang Song et al. “Score-Based Generative Modeling through Stochastic Differential Equations”. In: Interna-
+tional Conference on Learning Representations (ICLR). 2021.
+[45] Yang Song et al. “Score-based generative modeling through stochastic differential equations”. In: arXiv
+preprint arXiv:2011.13456 (2020).
+[46] Matthew Tancik et al. Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional
+Domains. 2020. arXiv: 2006.10739 [cs.CV]. url: https://arxiv.org/abs/2006.10739.
+[47] Yi Tay et al. UL2: Unifying Language Learning Paradigms. 2023. arXiv: 2205.05131 [cs.CL]. url: https:
+//arxiv.org/abs/2205.05131.
+[48] Arash Vahdat, Karsten Kreis, and Jan Kautz. “Score-based generative modeling in latent space”. In: Advances
+in neural information processing systems 34 (2021), pp. 11287–11302.
+[49] Ashish Vaswani et al. Attention Is All You Need. 2023. arXiv: 1706.03762 [cs.CL]. url: https://arxiv.org/
+abs/1706.03762.
+[50] Linting Xue et al. ByT5: Towards a token-free future with pre-trained byte-to-byte models. 2022. arXiv: 2105.
+13626 [cs.CL]. url: https://arxiv.org/abs/2105.13626.
+68
+
+--- Page 69 ---
+[51] Jingfeng Yao, Bin Yang, and Xinggang Wang. “Reconstruction vs. generation: Taming optimization dilemma
+in latent diffusion models”. In: Proceedings of the Computer Vision and Pattern Recognition Conference. 2025,
+pp. 15703–15712.
+69
+
+--- Page 70 ---
+A A Reminder on Probability Theory
+We present a brief overview of basic concepts from probability theory. This section was partially taken from [26].
+A.1 Random vectors
+Consider data in the d-dimensional Euclidean space x = (x1, . . . , xd) ∈ Rd with the standard Euclidean inner
+product ⟨x, y⟩ = ∑d i=1 xiyi and norm ∥x∥ = √ ⟨x, x⟩. We will consider random variables (RVs) X ∈ Rd with
+continuous probability density function (PDF), defined as a continuous function pX : Rd → R≥0 providing event
+A with probability
+P(X ∈ A) =
+∫
+A
+pX (x)dx, (96)
+where
+∫
+pX (x)dx = 1. By convention, we omit the integration interval when integrating over the whole space
+(
+∫
+≡
+∫
+Rd ). To keep notation concise, we will refer to the PDF pXt of RV Xt as simply pt. We will use the notation
+X ∼ p or X ∼ p(X) to indicate that X is distributed according to p. One common PDF in generative modeling is
+the d-dimensional isotropic Gaussian:
+N (x; µ, σ2I) = (2πσ2)− d 2 exp
+(
+− ∥x − µ∥2 2
+2σ2
+)
+, (97)
+where µ ∈ Rd and σ ∈ R>0 stand for the mean and the standard deviation of the distribution, respectively.
+The expectation of a RV is the constant vector closest to X in the least-squares sense:
+E [X] = arg min
+z∈Rd
+∫
+∥x − z∥2 pX (x)dx =
+∫
+xpX (x)dx. (98)
+One useful tool to compute the expectation of functions of RVs is the law of the unconscious statistician:
+E [f (X)] =
+∫
+f (x)pX (x)dx. (99)
+When necessary, we will indicate the random variables under expectation as EX f (X).
+A.2 Conditional densities and expectations
+Figure 21: Joint PDF pX,Y
+(in shades) and its marginals
+pX and pY (in black lines).
+Figure from [26]
+.
+Given two random variables X, Y ∈ Rd, their joint PDF pX,Y (x, y) has marginals
+∫
+pX,Y (x, y)dy = pX (x) and
+∫
+pX,Y (x, y)dx = pY (y). (100)
+See Figure 21 for an illustration of the joint PDF of two RVs in R (d = 1). The
+conditional PDF pX|Y describesthePDFoftherandomvariable X whenconditioned
+on an event Y = y with density pY (y) > 0:
+pX|Y (x|y) := pX,Y (x, y) pY (y) , (101)
+70

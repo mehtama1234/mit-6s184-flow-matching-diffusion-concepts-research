@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:mit6s184-score-denoising-equivalence",
+  "title": "Why Predicting Added Noise Automatically Points Uphill Toward Real Data",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/sec03_score_matching_diffusion.txt",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"
+  },
+  "why_ladder": {
+    "what_changed": "Denoising score matching trains a network to predict the Gaussian noise added to a clean example rather than estimating the unknown data probability density directly.",
+    "why_it_helps": "For Gaussian corruption, the optimal denoiser error is strictly proportional to the gradient of the log data density, pointing directly toward denser data regions without ever computing the normalizing constant.",
+    "why_that_matters": "Direct probability density models fail when the normalizing integral over all pixel combinations is uncomputable.",
+    "fundamental_limit": "information",
+    "simple_picture": "Knowing which way is uphill on a foggy mountain by measuring how far a pebble rolled away from the nearest ridge, without ever needing to know the total volume of the mountain.",
+    "disproof_test": "If the corruption kernel is non-smooth or has zero support where clean data lives, the simple noise-prediction target no longer equals the smooth uphill log-density direction."
+  },
+  "mml": {
+    "question_and_purpose": "How can a model learn which way to clean a blurry picture without knowing the exact probability of every picture?",
+    "everyday_words": [
+      "blur",
+      "clean",
+      "arrow",
+      "hill",
+      "guess"
+    ],
+    "layer_1_plain_answer": "Counting how likely every possible picture is takes an impossible total sum. Instead, add known blur to a clean picture and train a guess of which way to pull back. That pull-back arrow automatically points uphill toward real pictures without ever needing the impossible total sum.",
+    "answer_changing_condition": "Far away from all training examples in empty space, the pull-back arrow has no nearby data to guide it and points unreliably.",
+    "familiar_situation": "Learning to steer back to the center of a lane by practicing recoveries from small random drifts rather than memorizing a map of the whole country.",
+    "what_analogy_does_not_preserve": "Lane recovery aims for a single centerline, whereas image denoising must point toward a complex branching web of many valid pictures.",
+    "transfer": {
+      "unfamiliar_puzzle": "An audio cleaner is trained only by adding static hiss to clean voice recordings and predicting the clean voice back. Why can the trained cleaner also generate brand-new speech from pure static?",
+      "same_mechanism_note": "The optimal denoiser encodes the uphill direction of the true voice density at every noise level, enabling iterative refinement from pure noise."
+    },
+    "rubric": {
+      "strong": "Explains that removing Gaussian noise estimates the uphill log-density direction, so iterating small clean-up steps from pure static climbs into the distribution of real speech.",
+      "partial": "Says the cleaner learned what speech looks like without linking denoising error to density direction.",
+      "misconception": "Thinks a denoiser can only memorize and replay the exact training recordings."
+    },
+    "precise_terms": [
+      {
+        "term": "Score function (nabla log p_t)",
+        "plain_meaning": "The uphill direction vector pointing toward higher-probability clean data at noise level t."
+      },
+      {
+        "term": "Tweedie's formula",
+        "plain_meaning": "The exact identity linking optimal Gaussian denoising error to the uphill score vector."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/sec03_score_matching_diffusion.txt: Score matching and denoising equivalence"
+      ],
+      "evidence_boundaries": "Covers Gaussian noise kernels in MIT 6.S184 2026 notes; discrete data requires modified transition kernels.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Predicting Added Noise Automatically Points Uphill Toward Real Data — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mit6s184-score-denoising-equivalence · information</div>
+      <h1>Why Predicting Added Noise Automatically Points Uphill Toward Real Data</h1>
+      <p class="sd-lead">How can a model learn which way to clean a blurry picture without knowing the exact probability of every picture?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> blur, clean, arrow, hill, guess</p>
+        <p>Counting how likely every possible picture is takes an impossible total sum. Instead, add known blur to a clean picture and train a guess of which way to pull back. That pull-back arrow automatically points uphill toward real pictures without ever needing the impossible total sum.</p>
+        <p><strong>What flips the answer:</strong> Far away from all training examples in empty space, the pull-back arrow has no nearby data to guide it and points unreliably.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Denoising score matching trains a network to predict the Gaussian noise added to a clean example rather than estimating the unknown data probability density directly.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>For Gaussian corruption, the optimal denoiser error is strictly proportional to the gradient of the log data density, pointing directly toward denser data regions without ever computing the normalizing constant.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (information)</div><p>Direct probability density models fail when the normalizing integral over all pixel combinations is uncomputable.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Knowing which way is uphill on a foggy mountain by measuring how far a pebble rolled away from the nearest ridge, without ever needing to know the total volume of the mountain.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If the corruption kernel is non-smooth or has zero support where clean data lives, the simple noise-prediction target no longer equals the smooth uphill log-density direction.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Learning to steer back to the center of a lane by practicing recoveries from small random drifts rather than memorizing a map of the whole country.</p>
+        <p><strong>What the analogy does not preserve:</strong> Lane recovery aims for a single centerline, whereas image denoising must point toward a complex branching web of many valid pictures.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> An audio cleaner is trained only by adding static hiss to clean voice recordings and predicting the clean voice back. Why can the trained cleaner also generate brand-new speech from pure static?</p>
+        <p><strong>Same mechanism:</strong> The optimal denoiser encodes the uphill direction of the true voice density at every noise level, enabling iterative refinement from pure noise.</p>
+        <p><strong>Strong answer:</strong> Explains that removing Gaussian noise estimates the uphill log-density direction, so iterating small clean-up steps from pure static climbs into the distribution of real speech.</p>
+        <p><strong>Partial answer:</strong> Says the cleaner learned what speech looks like without linking denoising error to density direction.</p>
+        <p><strong>Misconception:</strong> Thinks a denoiser can only memorize and replay the exact training recordings.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Score function (nabla log p_t)</strong></td><td>The uphill direction vector pointing toward higher-probability clean data at noise level t.</td></tr><tr><td><strong>Tweedie&#x27;s formula</strong></td><td>The exact identity linking optimal Gaussian denoising error to the uphill score vector.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/sec03_score_matching_diffusion.txt</code> (SHA-256: <code>b42f23eb91490096...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers Gaussian noise kernels in MIT 6.S184 2026 notes; discrete data requires modified transition kernels.</p>
+        <ul><li><code>raw-material/sources/sec03_score_matching_diffusion.txt: Score matching and denoising equivalence</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

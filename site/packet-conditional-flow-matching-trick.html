@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Matching Simple Pairwise Paths Recovers the Exact Global Flow Field — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mit6s184-conditional-flow-matching · information</div>
+      <h1>Why Matching Simple Pairwise Paths Recovers the Exact Global Flow Field</h1>
+      <p class="sd-lead">How can you learn the right traffic speed at every street corner when you only see one trip at a time?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> trip, corner, average, speed, guess</p>
+        <p>Finding the exact average traffic speed at a corner normally requires knowing every trip across the whole city at once. Instead, train your guess to match the speed of one random trip at a time using squared error. Over many trips, the best squared-error guess automatically lands on the exact city-wide average.</p>
+        <p><strong>What flips the answer:</strong> If you switch from squared error to a score that rewards matching only the single fastest trip, the learned speed no longer matches the true average.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Conditional flow matching regresses a velocity network onto straight pairwise velocities between one noise sample and one data sample instead of computing the intractable marginal velocity.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Because squared-error regression averages over all paths passing through a point, the minimizer of the simple per-example loss equals the exact marginal velocity field.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (information)</div><p>Computing the true marginal velocity directly requires integrating over the entire unknown data distribution at every training step.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Finding the average wind direction at an intersection by logging one cyclist at a time instead of measuring every cyclist in the entire city simultaneously.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If you replace squared error with a non-Bregman loss whose minimizer is not the conditional mean, regressing on single-pair velocities no longer yields the marginal transport field.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Estimating the average rainfall on each day of the year by recording one storm at a time and minimizing squared prediction error.</p>
+        <p><strong>What the analogy does not preserve:</strong> Daily rainfall has no transport constraint, whereas the learned velocity field must also preserve total probability mass as points move from start to finish.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A drone traffic planner wants the average safe heading at every GPS tile from millions of individual flight logs without building a giant global density table. What training loss guarantees recovering the exact average heading?</p>
+        <p><strong>Same mechanism:</strong> Squared-error regression on individual conditional velocities recovers the exact marginal conditional expectation.</p>
+        <p><strong>Strong answer:</strong> Recommends squared-error regression against individual flight-log headings because its minimizer is the exact conditional mean at each tile.</p>
+        <p><strong>Partial answer:</strong> Suggests training on individual logs without identifying squared error as the condition that yields the exact mean.</p>
+        <p><strong>Misconception:</strong> Thinks averaging must be computed explicitly over all logs before training can start.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Conditional Flow Matching (CFM)</strong></td><td>Training a velocity field against simple single-sample noise-to-data paths using squared error.</td></tr><tr><td><strong>Marginal vector field</strong></td><td>The true average transport velocity across all data points passing through a location at time t.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/sec02_flow_matching_vector_fields.txt</code> (SHA-256: <code>b2154ea76e2e419f...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Proves exact gradient equivalence in expectation from MIT 6.S184 2026 notes; finite batch variance still affects training speed.</p>
+        <ul><li><code>raw-material/sources/sec02_flow_matching_vector_fields.txt: Flow Matching and Conditional Flow Matching equivalence</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

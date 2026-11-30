@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Straighter Transport Paths Need Far Fewer Sampling Steps — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mit6s184-straight-paths-sampling-steps · waiting_or_movement</div>
+      <h1>Why Straighter Transport Paths Need Far Fewer Sampling Steps</h1>
+      <p class="sd-lead">Why can one generator draw a sharp image in 10 steps while another needs 100 steps?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> road, bend, step, straight, drift</p>
+        <p>Every step moves forward in the direction your compass points right now. On a road full of sharp bends, taking a big step makes you drift off the track, so you must take many tiny steps. Designing a straight road keeps direction nearly constant so a few big steps land right on target.</p>
+        <p><strong>What flips the answer:</strong> Where many paths cross each other, the average direction still bends sharply, so taking only one giant step still misses the target.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Linear interpolation (rectified/optimal-transport paths) replaces curved variance-preserving noise schedules with nearly straight constant-velocity paths.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>When velocity changes very little along a path, coarse numerical solver steps stay close to the true curve instead of drifting off at tight bends.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Every extra numerical integration step requires a full neural network forward pass, so curved paths force high inference latency.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Driving down a straight highway lets you glance at the wheel every few seconds, whereas a switchback mountain road forces tiny slow turns every meter.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If two paths cross at the same time and place, their averaged velocity still bends at the crossing, so a single coarse Euler step still incurs discretization error.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Sailing straight across a calm bay with one compass bearing versus tacking back and forth through a winding river.</p>
+        <p><strong>What the analogy does not preserve:</strong> A river&#x27;s bends are fixed by terrain, whereas generative transport paths can be redesigned during training by changing how noise and data are paired.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A physics simulator takes 1,000 tiny time steps per second because a spring oscillates wildly, while a smooth gliding block needs only 10 steps. Why?</p>
+        <p><strong>Same mechanism:</strong> Discretization error per step scales with path curvature (second derivative), so straighter paths allow much larger step sizes.</p>
+        <p><strong>Strong answer:</strong> Links step count to path curvature: low curvature keeps local slope accurate over large steps, reducing total solver calls.</p>
+        <p><strong>Partial answer:</strong> Says straighter paths are easier to follow without connecting curvature to numerical step error.</p>
+        <p><strong>Misconception:</strong> Thinks fewer steps always give identical accuracy regardless of path shape.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Euler discretization error</strong></td><td>The drift accumulated when following a straight tangent step along a curved path.</td></tr><tr><td><strong>Optimal-transport conditional path</strong></td><td>Linear interpolation x_t = (1-t)x_0 + t x_1 that minimizes path curvature.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/sec01_ode_sde_foundations.txt</code> (SHA-256: <code>c0450335d8de37e2...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers deterministic ODE step-size tradeoffs from MIT 6.S184 2026 notes; stochastic SDE samplers add noise-correction tradeoffs.</p>
+        <ul><li><code>raw-material/sources/sec01_ode_sde_foundations.txt: ODE simulation and Euler discretization</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

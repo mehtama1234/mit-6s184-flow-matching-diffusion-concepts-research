@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidence Ledger — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
+      <h1>Pinned Sources &amp; Review Gate</h1>
+      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://diffusion.csail.mit.edu/">https://diffusion.csail.mit.edu/</a></p>
+    </div>
+  </header>
+  <main class="sd-wrap"><section class="sd-section">
+    <table class="sd-table">
+      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
+      <tbody><tr><td>course_concept:mit6s184-classifier-free-guidance</td><td><code>raw-material/sources/sec05_guidance_cfg.txt</code></td><td><code>d889f7bcde3399ab...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-conditional-flow-matching</td><td><code>raw-material/sources/sec02_flow_matching_vector_fields.txt</code></td><td><code>b2154ea76e2e419f...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-latent-space-compression</td><td><code>raw-material/sources/sec06_architectures_sampling.txt</code></td><td><code>49ec017936adccca...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-ode-sde-equivalence</td><td><code>raw-material/sources/sec04_conditional_vs_marginal.txt</code></td><td><code>3d44414b55d9425b...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-score-denoising-equivalence</td><td><code>raw-material/sources/sec03_score_matching_diffusion.txt</code></td><td><code>b42f23eb91490096...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-straight-paths-sampling-steps</td><td><code>raw-material/sources/sec01_ode_sde_foundations.txt</code></td><td><code>c0450335d8de37e2...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
+    </table>
+  </section></main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

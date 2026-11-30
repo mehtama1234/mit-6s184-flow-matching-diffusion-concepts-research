@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:mit6s184-conditional-flow-matching",
+  "title": "Why Matching Simple Pairwise Paths Recovers the Exact Global Flow Field",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/sec02_flow_matching_vector_fields.txt",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "b2154ea76e2e419fb265c48f39b001eff5492251b7dea3036e7bea4b13927945"
+  },
+  "why_ladder": {
+    "what_changed": "Conditional flow matching regresses a velocity network onto straight pairwise velocities between one noise sample and one data sample instead of computing the intractable marginal velocity.",
+    "why_it_helps": "Because squared-error regression averages over all paths passing through a point, the minimizer of the simple per-example loss equals the exact marginal velocity field.",
+    "why_that_matters": "Computing the true marginal velocity directly requires integrating over the entire unknown data distribution at every training step.",
+    "fundamental_limit": "information",
+    "simple_picture": "Finding the average wind direction at an intersection by logging one cyclist at a time instead of measuring every cyclist in the entire city simultaneously.",
+    "disproof_test": "If you replace squared error with a non-Bregman loss whose minimizer is not the conditional mean, regressing on single-pair velocities no longer yields the marginal transport field."
+  },
+  "mml": {
+    "question_and_purpose": "How can you learn the right traffic speed at every street corner when you only see one trip at a time?",
+    "everyday_words": [
+      "trip",
+      "corner",
+      "average",
+      "speed",
+      "guess"
+    ],
+    "layer_1_plain_answer": "Finding the exact average traffic speed at a corner normally requires knowing every trip across the whole city at once. Instead, train your guess to match the speed of one random trip at a time using squared error. Over many trips, the best squared-error guess automatically lands on the exact city-wide average.",
+    "answer_changing_condition": "If you switch from squared error to a score that rewards matching only the single fastest trip, the learned speed no longer matches the true average.",
+    "familiar_situation": "Estimating the average rainfall on each day of the year by recording one storm at a time and minimizing squared prediction error.",
+    "what_analogy_does_not_preserve": "Daily rainfall has no transport constraint, whereas the learned velocity field must also preserve total probability mass as points move from start to finish.",
+    "transfer": {
+      "unfamiliar_puzzle": "A drone traffic planner wants the average safe heading at every GPS tile from millions of individual flight logs without building a giant global density table. What training loss guarantees recovering the exact average heading?",
+      "same_mechanism_note": "Squared-error regression on individual conditional velocities recovers the exact marginal conditional expectation."
+    },
+    "rubric": {
+      "strong": "Recommends squared-error regression against individual flight-log headings because its minimizer is the exact conditional mean at each tile.",
+      "partial": "Suggests training on individual logs without identifying squared error as the condition that yields the exact mean.",
+      "misconception": "Thinks averaging must be computed explicitly over all logs before training can start."
+    },
+    "precise_terms": [
+      {
+        "term": "Conditional Flow Matching (CFM)",
+        "plain_meaning": "Training a velocity field against simple single-sample noise-to-data paths using squared error."
+      },
+      {
+        "term": "Marginal vector field",
+        "plain_meaning": "The true average transport velocity across all data points passing through a location at time t."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/sec02_flow_matching_vector_fields.txt: Flow Matching and Conditional Flow Matching equivalence"
+      ],
+      "evidence_boundaries": "Proves exact gradient equivalence in expectation from MIT 6.S184 2026 notes; finite batch variance still affects training speed.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

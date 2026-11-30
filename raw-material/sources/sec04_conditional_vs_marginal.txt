@@ -1,0 +1,577 @@
+--- Page 43 ---
+6.1 Neural Network Architectures
+Figure 14: Left: An overview of the diffusion transformer architecture, taken from [30]. Right: A schematic of the
+contrastive CLIP loss, in which a shared image-text embedding space is learned, taken from [34].
+the patches to obtain a sequence of tokens, and process the resulting tokens via standard attention [13]. A final
+depatchification operation is applied at the end to recover an image of the correct shape. The initial patchification
+operation is simply a restructuring of the image tensor x ∈ RC×H×W :
+Patchify(x) ∈ RN ×C ′
+where C ′ = CP 2, N = (H/P ) · (W/P ) for P the patch size. Next, we apply a linear transformation to the output
+giving us the final patch embedding
+PatchEmb(x) = Patchify(x)W ∈ RN ×d
+where W ∈ RC′ ×d isalearnableweightmatrix. Theinputstothediffusiontransformerarethenthetimeembedding,
+the prompt embedding, and the patchified image tensor given by (see Section 6.1.1):
+˜t = TimeEmb(t) ∈ Rd
+˜y = PromptEmb(y) ∈ RS×d
+˜x0 = PatchEmb(x) ∈ RN ×d
+Note that all elements have now the desired hidden dimension of the transformer. The diffusion transformer then
+iteratively updates ˜zi via for i = 0, · · · , L − 1 via transformer layers in a DitBlock (see Remark 29 for details):
+˜xi+1 = DiTBlock(˜xi, ˜t, ˜y) ∈ RN ×d (i = 0, . . . , L − 1). (70)
+43
+
+--- Page 44 ---
+6.1 Neural Network Architectures
+where N is the number of layers. Finally, a final operation applies a depatchification operation which maps the
+DiT output back to the desired output shape:
+u = Depatchify(˜xN ˜W ) ∈ RC×H×W ,
+where ˜W ∈ Rd×C ′ . The final tensor u then serves as the output of the model and the predicted velocity uθ t (x|y).
+Remark 29 (DiT Block)
+For completeness, we present a brief mathematical description of a single DiT layer. While we attempt to
+include enough detail to allow for a general understanding of the DiT model family, we remind the reader that
+these choose to emphasize key algorithmic choices rather than architectural details. Now, let x ∈ RN ×d denote
+the current sequence of patch tokens (here x = ˜xi), and let y ∈ RS×d denote the embedded guiding variable
+(here y = ˜y). Then, a typical DiT block updates x using (i) self-attention on patches, (ii) cross-attention to
+the prompt, and (iii) time conditioning via adaptive normalization (AdaLN).
+Scaled Dot Product Attention. Given queries Q ∈ RN ×dh , keys K ∈ RM ×dh , and values V ∈ RM ×dh ,
+Attn(Q, K, V ) = softmax
+( QK ⊤
+√dh
+)
+V ∈ RN ×dh ,
+where the softmax is applied row-wise.
+Multi-Head Attention. Let h denote the number of heads and dh = d h the per-head dimension. For each head
+h ∈ {1, . . . , nheads}, learn projection matrices W (h) Q , W (h) K , W (h) V ∈ Rk×dh . Define
+headh(x, z) = Attn
+(
+xW (h) Q , zW (h) K , zW (h) V ) ,
+where the source sequence z is either
+z = x (self-attention on patches), z = y (cross-attention to the prompt).
+Concatenate heads and apply an output projection WO ∈ Rd×d:
+MultiHeadattention(x, z) = Concat
+(
+head1(x, z), . . . ,headh(x, z)
+)
+WO ∈ RN ×d.
+Time Conditioning via Adaptive Normalization. Let ˜t ∈ Rd be the timestep embedding. A standard choice
+in DiTs is to use ˜t to produce per-channel scale/shift parameters that modulate normalized activations [31].
+Concretely, let g : Rd → R2d be an MLP and set
+(γ, β) = g(˜t),
+where γ, β ∈ Rd (or, depending on the implementation, separate (γ, β) pairs for different sub-layers such as
+attention and MLP). Given a token matrix x ∈ RN ×d and a normalization operator Norm(·) (e.g. LayerNorm),
+44
+
+--- Page 45 ---
+6.1 Neural Network Architectures
+define the modulated normalization
+AdaNorm˜t(x) =
+(
+1 + γ
+)
+⊙ Norm(H) + β,
+where ⊙ denotes elementwise multiplication with broadcasting over the token dimension.
+Putting It Together. The combined operation, and thus the DitBlock, is given by.
+x ← x + gself(˜t) ⊙ MultiHeadattention ( AdaNorm˜t(x), AdaNorm˜t(x) )
+x ← x + gcross(˜t)MultiHeadattention ( AdaNorm˜t(x), y )
+x ← x + gMLP(˜t)MLP ( AdaNorm˜t(x) ) ,
+where the MLP is a position-wise feed-forward network, and the g··· are learnable gating parameters. The
+output x ∈ RN ×d becomes the next-layer patch-token sequence (in our notation, ˜xi+1). Finally, we note that
+class-conditioned DiT’s, such as the one implemented in the lab, are typically simpler and eschew the cross
+attention layer in favor of a time and class-based AdaNorm conditioning.
+6.1.3 U-Net
+The U-Net architecture [38] is an alternative architecture to the DiT architecture and is a specific type of con-
+volutional neural network. Originally designed for image segmentation, its crucial feature is that both its input
+and its output have the shape of images (possibly with a different number of channels). This makes it ideal for
+parameterizing a vector field x ↦→ uθ t (x|y), as for fixed y, t its input has the shape of an image and its output does,
+too. Accordingly, U-Nets have seen widespread use across much of the early literature on diffusion models [17, 22,
+11]. A U-Net consists of a series of encoders Ei, and a corresponding sequence of decoders Di, along with a latent
+processing block in between, which we shall refer to as a midcoder.3 For sake of example, let us walk through the
+path taken by an image xt ∈ R3×256×256 (we have taken (Cinput, H, W ) = (3, 256, 256)) as it is processed by the
+U-Net:
+xinput t ∈ R3×256×256 ▶ Input to the U-Net.
+xlatent t = E(xinput t ) ∈ R512×32×32 ▶ Pass through encoders to obtain latent.
+xlatent t = M(xlatent t ) ∈ R512×32×32 ▶ Pass latent through midcoder.
+xoutput t = D(xlatent t ) ∈ R3×256×256 ▶ Pass through decoders to obtain output.
+Notice that as the input passes through the encoders, the number of channels in its representation increases, while
+the height and width of the images are decreased. Both the encoder and the decoder usually consist of a series
+of convolutional layers (with activation functions, pooling operations, etc. in between). Not shown above are two
+points: First, the input xinput t ∈ R3×256×256 is often fed into an initial pre-encoding block to increase the number
+of channels before being fed into the first encoder block. Second, the encoders and decoders are often connected
+by residual connections. The complete picture is shown in Figure 15. At a high level, most U-Nets involve some
+3Midcoder is a completely non-standard term used here to refer to the bottom-most part of the U-Net stack, and in analogy with
+the encoder and decoder.
+45
+
+--- Page 46 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+Figure 15: A simplified U-Net architecture (an architecture like this was used in lab 03 of the 2025 version of this
+course).
+variant of what is described above. However, certain of the design choices described above may well differ from
+various implementations in practice. In particular, we opt above for a purely-convolutional architecture whereas it
+is common to include attention layers as well throughout the encoders and decoders. The U-Net derives its name
+from the “U”-like shape formed by its encoders and decoders (see Figure 15).
+6.2 Working in Latent Space: (Variational) Autoencoders
+Thus far, we have operated in the data space Rd. However, the cost of modeling directly within such a space quickly
+becomes prohibitively expensive as one scales to increasingly higher resolution images. For example, a 1024 × 1024
+image with three RGB color channels corresponds to a total dimension of d = H · W · 3 ≈ 3 ∗ 106! Note that
+the dimension increases further for videos as everything scales with the number of frames T. As you can imagine,
+training over such a space quickly becomes infeasible. Unlike image classification, whose low-dimensional outputs
+allow for narrowing convolutional stacks, our flow-based modeling approach requires that our output uθ t (x) ∈ Rd
+be just as large as our input. The important question thus becomes: How can we model high-dimensional images
+within a reasonable memory and computation budget?
+6.2.1 Standard Autoencoders
+A natural answer to this question lies in compression: perhaps the actual space of images, for example, lies near
+a much lower-dimensional manifold of the high dimensional image space. More concretely, we might consider an
+encoder µϕ : Rd → Rk, together with some decoder µθ : Rk → Rd, which together map raw images x ∈ Rd to and
+from latents z ∈ Rk, respectively. The dimension k is typically chosen to be much smaller than d. For images, in
+46
+
+--- Page 47 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+which, for example, d = 3 × 1024 × 1024, it is not uncommon to downsample to obtain e.g., k = 3 × 1024 16 × 1024 16 .
+Together, µϕ and µθ are referred to as an autoencoder. Ideally, µϕ and µθ are chosen so as to achieve high
+reconstruction quality, or in other words, so that µθ (µϕ(x)) resembles x on average. Accordingly, autoencoders are
+usually trained with the reconstruction loss
+LRecon(ϕ, θ) =Ex∼pdata
+[
+∥µθ (µϕ(x)) − x∥2] .
+which measures the squared error between the original data point x and the reconstructed one µθ (µϕ(x)).
+Amenability to Generative Modeling. Unfortunately, the reconstruction loss above is not enough to train a
+“good” autoencoder. Recall that our eventual goal is to train a generative model in the latent space, and targeting
+the latent distribution platent(z) given by z = µϕ(x), x ∼ pdata. A generative model for pdata(x) is then realized by
+passing the output of our latent generative model through the decoder µθ . A subtle issue arises with autoencoders
+as we have currently formulated them in that we have little to no control over platent(z), and thus essentially no
+guarantee that platent(z) is even well-behaved enough to be amenable to training such a generative model (i.e.,
+nice, simple, Gaussian-like). While transforming our data in latent space might have compressed it, we might have
+transformed the data distribution pdata into a very hard-to-learn distribution platent. Therefore, the question is:
+how can we make sure that the latent distribution platent is still well-behaved and easy-to-learn? To allow for more
+explicit regularization of the latent distribution, we will now recast the concept of autoencoder in a more general
+probabilistic framework leading to the concept of a variational autoencoder.
+6.2.2 Variational Autoencoders
+A variational autoencoder (VAE) is obtained from our (deterministic) standard autoencoder formulation by re-
+laxing the constraint that the encoder and decoder are deterministic functions. In particular, let us consider an
+encoder qϕ(z|x) with parameters ϕ, and a decoder pθ (x|z) with parameters θ. The most common choice is to take
+qϕ(z|x) = N (z; µϕ(x),diag(σ2 ϕ(x))), pθ (x|z) = N (x; µθ (z), σ2 θ (z)Id) (71)
+where µϕ(x) ∈ Rk, σ2 ϕ(x) ∈ Rk ≥0, µθ (z) ∈ Rd, and σ2 θ (z) ∈ R≥0 are parameterized as neural networks and diag
+denotes the diagonal matrix. To encode or decode a variable, we sample
+z ∼ qϕ(·|x) (encode)
+x ∼ pθ (·|z) (decode)
+Finally, we note that when σϕ(x) = 0 and σθ (x) = 0 always, we recover a standard autoencoder. Let us examine
+what a reconstruction loss looks like. A natural objective is the following:
+LVAE-Recon(ϕ, θ) = − Ex∼pdata (x),z∼qϕ (·|x) [log pθ (x|z)] (72)
+Note the two changes: Instead of a deterministic encoding, we now sample z ∼ qϕ(z|x). Further, we now take the
+negative log-likelihood of x under decoding, i.e. the loss effectively asks: how likely would our original data point x
+be if we encoded and decoded it - and we take all possible decodings/encodings into account as things have become
+47
+
+--- Page 48 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+random now. For the Gaussian case, this reconstruction loss becomes:
+LVAE-Recon(ϕ, θ) =Ex∼pdata (x),z∼qϕ (z|x)
+[ 1
+2σ2 θ (z) ∥x − µθ (z)∥2 + d 2 log σ2 θ (z) ] +const (73)
+where we used the density of the normal distribution (see Equation (97)) Hence, the VAE reconstruction loss is not
+that different from the standard AE reconstruction loss, we simply have to take into account all possible encodings
+z ∼ qϕ(·|x). The second term depending on the decoder variance controls the tradeoff between reconstruction
+accuracy and predictive uncertainty. Many implementations, including that in the lab, fix σϕ(x) and σθ (z) to
+learned scalar constants (that is, independent of x and z, respectively), thereby avoiding pathological behavior
+and numerical stability when learning variances. Therefore, the VAE reconstruction loss in this case then becomes
+basically the standard autoencoder reconstruction loss up to stochasticity in the encoding and constants:
+LVAE-Recon(ϕ, θ) =Ex∼pdata (x),z∼qϕ (z|x)
+[ 1
+2σ2 θ ∥x − µθ (z)∥2
+]
++const (74)
+Let us now revisit our goal: We want to create an encoding of our data distribution pdata(x) such that after
+mapping it into a latent space, the distribution becomes “nice” or easy-to-learn. Toward this end, let us now
+introduce a prior distribution pprior(z) over latents z. For our purposes, we will take pprior = N (0, Ik) to be an
+isotropic Gaussian. This choice of prior distribution pprior effectively represents the “ideal” case for what the latent
+distribution should look like. A normal distribution would be very easy to learn, and would therefore satisfy our
+goal of obtaining a “trainable” latent distribution. The big idea is thus to regularize our encoder so as to ensure
+that the encoded data distribution is as close as possible to the pprior, which we accomplish via the auxiliary loss
+LVAE-Prior(ϕ) =Ex∼pdata (x) [DKL(qϕ(·|x) ∥ pprior)] , (75)
+and where DKL is the Kullback-Leibler (KL) divergence. The KL-divergence is a fundamental way of measuring
+how different two probability distributions are. Explaining it in detail would go beyond the scope of this work but
+we give a brief background in Remark 30 as a reminder for the reader. The loss LVAE-Prior defined here now is very
+intuitive: We want that the encoding distributions looks like a Gaussian distribution for any data point x. If we
+do this for all x, it is natural to expect that then our latent distribution will look a Gaussian as well.
+Remark 30 (Background on KL-divergence)
+For two probability densities q, p, the Kullback-Leibler divergence (KL-divergence) is defined as
+DKL(q(x) ∥ p(x)) =
+∫
+q(x) log q(x) p(x) = EX∼q
+[
+log q(X) p(X) ] .
+TheKLdivergenceisastandardmeasureofdissimilaritybetweendistributions. Inparticular, theKLdivergence
+satisfies the following useful properties:
+DKL(q(x) ∥ p(x)) ≥ 0, (76)
+DKL(q(x) ∥ p(x)) = 0 ⇔ q = p. (77)
+i.e. it is always non-negative and it is zero if and only the two probability distributions coincide.
+48
+
+--- Page 49 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+To define the loss function for a variational autoencoder, we can now combine both the reconstruction and the
+prior loss with a parameter weight β ≥ 0 to VAE training objective given by
+LVAE(ϕ, θ) = LVAE-Recon(ϕ, θ) + βLVAE-Prior(ϕ) (78)
+= −Ex∼pdata (x),z∼qϕ (z|x) [log pθ (x | z)] + βEx∼pdata (x) [DKL(qϕ(·|x)||pprior)] (79)
+where the first summand enforces that latent variables can be efficiently decoded back to data and the second
+summand enforces that our latent distribution is close to being a Gaussian. The parameter β controls the strength
+of each. To make this loss more specific, let us derive the KL divergence for the Gaussian case:
+Example 31 (KL Divergence Between Isotropic Gaussians)
+Let q(x) = N (x; µq ,diag(σ2 q )) and p(x) = N (x; µp,diag(σ2 p )) be Gaussians with diagonal covariance matrices,
+with σq , σp ∈ Rd ≥0, and where x ∈ Rd. Then
+DKL(q ∥ p) = 1 2
+(
+K
+(
+σ2 q
+σ2p
+)
++ ∥µq − µp∥2
+σ2p
+)
+, where K(α) =
+d∑
+i=1
+αi − log αi − 1. (80)
+The expression above is intuitive: If the mean and variances coincide, that then DKL(q ∥ p) = 0. Further, it
+increases with the squared error ∥µq − µp∥2 between the mean vectors. Finally, the function K(α) has a unique
+minimum at α = 1 so that DKL(q ∥ p) is minimized when σq = σp.
+Proof. We do the proof for d = 1 (proof is analogous for d > 1 by summing up each dimension). Given the
+density of the normal distribution, we know that (see Equation (97)):
+log q(x) = − 1 2 log(2πσ2 q ) − 1 2σ2q ∥x − µq ∥2, log p(x) = − 1 2 log(2πσ2 p ) − 1 2σ2p ∥x − µp∥2
+Then
+DKL(q∥p) = Ex∼q
+[
+log q(x) − log p(x)
+]
+= 1 2 log σ2 p σ2q + 1 2σ2p Eq [ ∥x − µp∥2] − 1 2σ2q Eq [ ∥x − µq ∥2] . (81)
+For x ∼ N (µq , σ2 q I) we have
+Eq
+[
+∥x − µq ∥2] = tr(σ2 q I) = σ2 q .
+Combining this with the fact that x − µp = (x − µq ) + (µq − µp), and Eq [x − µq ] = 0, we obtain
+Eq
+[
+∥x − µp∥2] = Eq [ ∥x − µq ∥2] + ∥µq − µp∥2 = σ2 q + ∥µq − µp∥2.
+Plugging these into Equation (81) yields (80).
+Let us now assume a Gaussian shape of the encoder. Then we obtain:
+LVAE-Prior(ϕ) =Ex∼pdata (x) [DKL(qϕ(·|x) ∥ N (0, Ik))] = E
+[ 1
+2 K
+(
+σ2 ϕ(x) ) + 1 2 ∥µϕ(x)∥2
+]
+(82)
+This loss is intuitive: The mean µϕ(x) is penalized for being different from zero and the variance penalized for
+49
+
+--- Page 50 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+being different from 1. As a total loss for the VAE, we obtain
+LVAE(ϕ, θ)
+= LVAE-Recon(ϕ, θ) + βLVAE-Prior(ϕ)
+= Ex∼pdata (x),z∼qϕ (z|x)
+
+ 1 2σ2 θ (z) ∥x − µθ (z)∥2 | {z }
+recon. error
++ d 2 log σ2 θ (z) | {z }
+decoder confidence
++ β 2 K ( σ2 ϕ(x) ) | {z }
+make latent variance=1
++ β 2 ∥µϕ(x)∥2 | {z }
+make latent mean=0
+
+
+(83)
+The four terms of the above loss function are very intuitive: The first term is simply a reconstruction error. The
+second error describes the decoder’s uncertainty: smaller variance makes the decoder more “confident” but also
+penalizes reconstruction errors more strongly. Further, we want to make the latent variance 1 and the mean to be
+0 - to enforce that the distribution in latent is close to being Gaussian.
+Training a VAE. It remains to discuss how we would minimize the VAE loss LVAE(ϕ, θ). The problem with the
+loss is that so far, the distribution we take the expected value over (qϕ(z|x)) still depends on the parameter ϕ.
+However, we can apply the so-called reparameterization trick to rewrite it. Specifically, for
+qϕ(z|x) = N (z; µϕ(x), σ2 ϕ(x)Ik)
+we can obtain samples via
+ϵ ∼ N (0, Ik), z = µϕ(x) + σϕ(x)ϵ ⇒ z ∼ qϕ(·|x)
+Note that in this equation, the only source of noise/stochasticity is from ϵ whose distribution is independent of ϕ.
+Therefore, we can rewrite the loss as:
+LVAE(ϕ, θ) =Ex∼pdata (x),ϵ∼N (0,Ik )
+[ 1
+2σ2 θ (z) ∥x − µθ (µϕ(x) + σϕ(x)ϵ)∥2 + d 2 log σ2 θ (z) + β 2 K ( σ2 ϕ(x) ) + β 2 ∥µϕ(x)∥2
+]
+After reparameterization, the randomness comes only from ϵ ∼ N (0, Ik), whose distribution does not depend on ϕ.
+Therefore, we can minimize this loss with the standard tools of deep learning. To simplify things even further, we
+can set σ2 θ (z) = σ2 constant everywhere again and obtain:
+LVAE(ϕ, θ) =Ex∼pdata (x),ϵ∼N (0,Ik )
+[ 1
+2σ2 ∥x − µθ (µϕ(x) + σϕ(x)ϵ)∥2 + β 2 K ( σ2 ϕ(x) ) + β 2 ∥µϕ(x)∥2
+]
+In Algorithm 6, we summarize the training procedure of the VAE.
+Practical remarks. The construction we developed here show the principles of autoencoder design. Of course,
+in practice, people might add more loss terms or other constraints. Therefore, we finally add a practical remarks
+about autoencoders:
+1. Choosing β (and KL warm-up). Large β enforces latents closer to the prior but can hurt reconstructions
+and may trigger posterior collapse (the encoder ignores x and outputs qϕ(z|x) ≈ N (0, Ik)). A common
+stabilization is KL warm-up: start with β = 0 and gradually increase it to a target value over the first
+epochs. However, in all modern autoencoders, the β value is very small, i.e. β << 1.
+50
+
+--- Page 51 ---
+6.2 Working in Latent Space: (Variational) Autoencoders
+Algorithm 6 β-VAE Training Procedure (Gaussian decoder with fixed variance pθ (x|z) = N (x; µθ (z), ˜σ2Id))
+Require: Dataset of samples x ∼ pdata, encoder networks (µϕ(x), log σ2 ϕ(x)), decoder network µθ (z), latent dim k,
+constants β ≥ 0, σ2 > 0
+1: for each mini-batch {xi}B i=1 do
+2: Encode each xi: µi ← µϕ(xi), log σ2 i ← log σ2 ϕ(xi)
+3: Sample noise ϵi ∼ N (0, Ik)
+4: Reparameterize: zi ← µi + σi ⊙ ϵi (where σi = exp( 1 2 log σ2 i ))
+5: Decode mean: ˆxi ← µθ (zi)
+6: Reconstruction loss:
+Lrecon ← 1 B
+B∑
+i=1
+1
+2˜σ2 ∥xi − ˆxi∥2
+7: KL loss to the prior pprior(z) = N (0, Ik):
+LKL ← 1 B
+B∑
+i=1
+1
+2
+k∑
+j=1
+(
+µ2 i,j + σ2 i,j − log σ2 i,j − 1 )
+8: Total loss: L ← Lrecon + β LKL
+9: Update (ϕ, θ) ← grad_update(L)
+10: end for
+2. Decoder variance. Learning a Gaussian decoder variance σ2 θ can be numerically delicate and may lead to
+degenerate solutions unless regularized. For stability, many implementations fix pθ (x|z) = N (x; µθ (z), σ2Id)
+with constant σ2, which makes the reconstruction term proportional to mean-squared error (up to constants).
+3. Reconstruction losses beyond pixel MSE. For images, a pixelwise Gaussian likelihood (mean squared error)
+often yields overly smooth reconstructions. In practice, people add perceptual losses (feature-space losses
+using a pretrained network) to improve sharpness and semantic fidelity.
+4. Adversarial and hybrid objectives. To further improve visual realism, one can combine the VAE objective
+with an adversarial loss (VAE-GAN style), using a discriminator on decoded samples. This typically sharpens
+outputs but introduces additional optimization instability and extra hyperparameters.
+Remark 32 (Working in Latent Space)
+To train a latent generative model, we simply follow the existing training recipe, but work directly in the latent
+space. At training time, we draw samples from qϕ(z|x) with x ∼ pdata, and at inference time, we sample z from
+the latent diffusion or flow model, and then decode using x = µmean(z) (note that we take the mean rather
+than a random sample to avoid noise-induced artifacts). Intuitively, a well-trained autoencoder can be thought
+of as filtering out high-frequency or otherwise semantically meaningless details, allowing the generative model
+to “focus” on important, perceptually relevant features [36]. At the time of the writing of this document, nearly
+all state-of-the-art approaches to image and video generation follow the so-called latent diffusion paradigm
+involving training a flow or diffusion model within the latent space of an autoencoder [36, 48]. However, it
+is important to note: one also needs to train the autoencoder before training the diffusion models. Crucially,
+51
+
+--- Page 52 ---
+6.3 Case Study: Stable Diffusion 3 and Meta Movie Gen
+performance now depends also on how good the autoencoder compresses images into latent space and recovers
+aesthetically pleasing images.
+We provide additional discussion on VAEs in Section D.
+6.3 Case Study: Stable Diffusion 3 and Meta Movie Gen
+We conclude this section by briefly examining two large-scale generative models: Stable Diffusion 3 for image
+generation and Meta’s Movie Gen Video for video generation [14, 33]. As you will see, these models use the
+techniques we have described in this work along with additional architectural enhancements to both scale and
+accommodate richly structured conditioning modalities, such as text-based input.
+6.3.1 Stable Diffusion 3
+Stable Diffusion is a series of state-of-the-art image generation models. These models were among the first to use
+large-scale latent diffusion models for image generation. If you have not done so, we highly recommend testing it
+for yourself online (https://stability.ai/news/stable-diffusion-3).
+Stable Diffusion 3 uses the same conditional flow matching objective that we study in this work (see Algo-
+rithm 4).4 As outlined in their paper, they extensively tested various flow and diffusion alternatives and found
+flow matching to perform best. For training, it uses classifier-free guidance training (with dropping class labels)
+as outlined above. Further, Stable Diffusion 3 follows the approach outlined in Section 6.1 by training within the
+latent space of a pre-trained autoencoder. Training a good autoencoder was a big contribution of the first stable
+diffusion papers.
+Toenhancetextconditioning, StableDiffusion3makesuseofboth3differenttypesoftextembeddings(including
+CLIP embeddings as well as the sequential outputs produced by a pretrained instance of the encoder of Google’s
+T5-XXL [35], and similar to approaches taken in [3, 39]). Whereas CLIP embeddings provide a coarse, overarching
+embedding of the input text, the T5 embeddings provide a more granular level of context, allowing for the possibility
+of the model attending to particular elements of the conditioning text. To accommodate these sequential context
+embeddings, the authors then propose to extend the diffusion transformer to attend not just to patches of the
+image, but to the text embeddings as well, thereby extending the conditioning capacity from the class-based
+scheme originally proposed for DiT to sequential context embeddings. This proposed modified DiT is referred to as
+a multi-modal DiT (MM-DiT), and is depicted in Figure 16. Their final, largest model has 8 billion parameters.
+For sampling, they use 50 steps (i.e. they have to evaluate the network 50 times) using a Euler simulation scheme
+and a classifier-free guidance weight between 2.0-5.0.
+6.3.2 Meta Movie Gen Video
+Next, we discuss Meta’s video generator, Movie Gen Video (https://ai.meta.com/research/movie-gen/). As the
+data are not images but videos, the data x lie in the space RT ×C×H×W where T represents the new temporal
+dimension (i.e. the number of frames). As we shall see, many of the design choices made in this video setting can
+4In their work, they use a different convention to condition on the noise. But this is only notation and the algorithm is the same.
+52
+
+--- Page 53 ---
+6.3 Case Study: Stable Diffusion 3 and Meta Movie Gen
+Figure 16: The architecture of the multi-modal diffusion transformer (MM-DiT) proposed in [14]. Figure also taken
+from [14].
+be seen as adapting existing techniques (e.g., autoencoders, diffusion transformers, etc.) from the image setting to
+handle this extra temporal dimension.
+Movie Gen Video utilizes the conditional flow matching objective with the same straight line schedulers αt =
+t, σt = 1 − t. Like Stable Diffusion 3, Movie Gen Video also operates in the latent space of frozen, pretrained
+autoencoder. Note that the autoencoder to reduce memory consumption is even more important for videos than for
+images - which is why most video generators right now are pretty limited in the length of the video they generate.
+Specifically, the authors propose to handle the added time dimension by introducing a temporal autoencoder
+(TAE) which maps a raw video x′ t ∈ RT ′ ×3×H×W to a latent xt ∈ RT ×C×H×W , with T ′ T = H ′ H = W ′ W = 8 [33].
+To accomodate long videos, a temporal tiling procedure is proposed by which the video is chopped up into pieces,
+each piece is encoder separately, and the latents are sticthed together [33]. The model itself - that is, uθ t (xt) - is
+given by a DiT-like backbone in which xt is patchified along the time and space dimensions. The image patches
+are then passed through a transformer employing both self-attention among the image patches, and cross-attention
+with language model embeddings, similar to the MM-DiT employed by Stable Diffusion 3. For text conditioning,
+Movie Gen Video employs three types of text embeddings: UL2 embeddings, for granular, text-based reasoning [47],
+ByT5 embeddings, for attending to character-level details (for e.g., prompts explicitly requesting specific text to
+be present) [50], and MetaCLIP embeddings, trained in a shared text-image embedding space [24, 33]. Their final,
+largest model has 30 billion parameters. For a significantly more detailed and expansive treatment, we encourage
+the reader to check out the Movie Gen technical report itself [33].
+53
+
+--- Page 54 ---
+7 Discrete Diffusion Models: Building Language Models with Diffusion
+In previous sections, we explored flow and diffusion models as generative models over Euclidean space Rd that
+allow us to generate data points represented by vectors z ∈ Rd. However, not all data is naturally modeled as a
+point in Euclidean space Rd. Many data types, such as text or DNA, are more naturally viewed as elements of
+a discrete state space S. Most importantly, language consists of a sequence of discrete tokens that we want to
+model. How could we apply flow and diffusion models to such data types? It turns out that the principles that
+we have learned in previous sections extend to such data types as well. The resulting models are called discrete
+diffusion models in the machine learning literature [5, 16]. However, it is important to keep in mind that there is
+no mathematical diffusion process (SDEs don’t exist in discrete state spaces). Instead of having ODEs/SDEs, we
+use continuous-time Markov chains (CTMCs). In the following, we will explain CTMC models (see Section 7.1)
+and how to learn them (see Section 7.2) allowing us to build large language models (LLMs) using the principles of
+flow and diffusion models.
+7.1 Continuous-Time Markov chain (CTMC) models
+In this section, we explain continuous-time Markov chains (CTMCs). You can think of CTMCs as a discrete
+analogue of SDEs that we can use to build neural network models that generate discrete states. Further, we will
+introduce CTMC models, i.e. neural network models that allow to generate discrete sequences such as text using
+CTMCs.
+Figure 17: Illustration of a CTMC trajectory with state
+space S = {S1, S2, S3} (sequence length d = 1). Figure
+adapted from [5].
+Let us begin by characterizing our state space S.
+Let V = {v1, · · · , vV } be our vocabulary. The state
+space is given by S = V d where d ∈ N is sequence
+length and V ∈ N is the vocabulary size. For lan-
+guage, {v1, · · · , vV } could enumerate our alphabet or
+a set of discrete tokens and S would represent the set
+of sequences (or sentences) of length d. For DNA,
+{v1, · · · , vV } could be all 4 DNA bases and S all DNA
+sequences of length d.
+Next, let Xt be a stochastic process on S, i.e. a ran-
+dom trajectory X : [0, 1] → S, t ↦→ Xt in S. We require
+Xt to be a Markov process, i.e. a process that has
+no memory. Specifically, this means that the following
+condition holds
+p(Xt+h|Xt, Xt1 , · · · , Xtk )| {z }
+prob. of future given present and past
+= p(Xt+h|Xt)| {z }
+prob. of future given present
+(for all 0 < h, 0 ≤ t1 < t2 < · · · < tk < t)
+In other words, the probabilities of future events only depend on the present - the past has no relevance for the
+future anymore. Note that ODE/SDEs - while not on discrete state spaces - are also Markov processes. Here, Xt is
+on a discrete space and therefore is called a Markov chain, specifically a Continuous-time Markov chain (CTMC).
+The quantity pt+h|t(Xt+h|Xt) are the transition probabilities and they fully determine the CTMC together with
+54
+
+--- Page 55 ---
+7.1 Continuous-Time Markov chain (CTMC) models
+the initial distribution X0 ∼ p0 of the Markov chain. Therefore, when we say CTMC, you can also just think of
+transition probabilities pt+h|t(Xt+h|Xt).
+Next, let us derive the analogue of a vector field in the discrete setting. As we are in a discrete setting, we can
+only jump (or switch) between states - we cannot go into a direction anymore like we did when specifying ODEs.
+Therefore, we define a rate matrix Qt(y|x) that effectively summarizes the rate of jumping (or switching) from
+state x ∈ S to state y ∈ S. Formally, a rate matrix Qt is given by a bounded function (continuous in time)
+Q : S × S × [0, 1] → R, (x, y, t) ↦→ Qt(y|x) (84)
+where Qt(y|x) describes the rate of switching from x from y such that
+(1) Outgoing rates are positives: Qt(y|x) ≥0 whenever x ̸= y (85)
+(2) Rate staying equals negative outgoing rate: Qt(x|x) = −
+∑
+y̸=x
+Qt(y|x) for all x (86)
+The two conditions are intuitive: The first condition says that the rate of switching from x to a different state
+y ̸= x can only be non-negative (not switching just corresponds to 0 - so it does not make sense to have a rate that
+is smaller than 0). The second condition says that the rate Qt(x|x) of staying at x should cancel out with the rate
+of leaving x - it is essentially a consistency condition saying that you have to either stay at x or leave (there is no
+third option). Note that these conditions imply in particular that Qt(x|x) ≤ 0. Hence, Qt(y|x) is a matrix whose
+diagonal entries are all non-positive while all off-diagonal entries are non-negative.
+We can now define the analogue of a differential equation, i.e. a condition on a CTMC to “follow” the rate
+matrix. The idea is basically that the distribution or evolution of X should follow the rate matrix Qt. In other
+words, we require that the transition probabilities fulfill
+d
+dh pt+h|t(Xt+h = y|Xt = x)|h=0 = Qt(y|x) for all x, y ∈ S, 0 ≤ t (87)
+The left-hand side is the infinitesimal rate of change of the probability of switching from x to y. We impose
+the condition that these probabilities should change as specified by the rate matrix. Let’s briefly check that it
+reasonable to request these conditions, i.e. we simply set Qt(y|x) as in Equation (87), would it be a valid rate
+matrix? For h = 0, the probability of switching from x to y ̸= x is zero (as no time has passed), i.e. pt|t(y|x) = 0
+for all y ̸= x. Therefore, we know that the derivative must be non-negative and Qt(y|x) ≥ 0 whenever y ̸= x. This
+checks that the first condition in Equation (85) holds. Further, we know that
+∑
+y̸=x
+Qt(y|x) =
+∑
+y̸=x
+d
+dh p(Xt+h = y|Xt = x)|h=0 = d dh ∑ y̸=x p(Xt+h = y|Xt = x)|h=0 = d dh (1 − p(Xt+h = x|Xt = x))
+= − Qt(x|x)
+where we used that probabilities sum to 1. This shows Equation (86). This checks that every CTMC has at
+least one rate matrix satisfying Equation (87). But what if we go backwards - what if we specify Qt, is there a
+corresponding CTMC and if so, is it unique? This is indeed the case.
+55
+
+--- Page 56 ---
+7.1 Continuous-Time Markov chain (CTMC) models
+Theorem 33 (CTMC existence and uniqueness)
+For any rate matrix Qt (bounded and continuous in time t), there is a unique Markov chain Xt (i.e. a unique
+set of transition probabilities pt+h|t(y|x)) such that Equation (87) holds.
+For the interested reader, we provide a self-contained proof in Section C . The key takeaway from this theorem is
+that for the purposes of machine learning, we can state a construct a rate matrix Qt (e.g. via a neural network)
+and assume that there is a unique Markov chain that corresponds to Qt.
+Example 34 (Two-state CTMC with equal jump rates)
+Let S = {a, b}and consider a time-homogeneous CTMC (Xt)t≥0 that switches between both states ata constant
+rate λ > 0:
+Q =
+a b
+a −λ λ
+b λ −λ
+.
+Then the transition probabilities over a time increment h ≥ 0 are also constant in time t and given by
+(
+p(Xt+h = a|Xt = a) p(Xt+h = a|Xt = b)
+p(Xt+h = b|Xt = a) p(Xt+h = b|Xt = b)
+)
+= 1 2
+(
+1 + e−2λh 1 − e−2λh
+1 − e−2λh 1 + e−2λh
+)
+.
+One can check by hand that Equation (87) holds, i.e. these transition probabilities indeed are the correct ones
+for that rate matrix. In fact, these rates are very intuitive: The chain keeps flipping with an instantaneous rate
+λ. The exponential term e−2λh captures how the memory of the initial state decays. As infinite time passes,
+i.e. for h → ∞, it holds that
+P (h) →
+(
+1
+2
+1
+2
+1
+2
+1
+2
+)
+,
+so the chain forgets where it started and is in a or b with probability 1/2. This convergence is faster the higher
+the rate λ > 0 of switching.
+Simulation of CTMC. Next, let us think about how one would go about simulating a trajectory of a CTMC.
+Let h > 0 be a step size and pinit be an initial distribution over S, e.g. pinit = UnifS is the uniform distribution
+over S. Then we can simulate it iteratively by setting X0 ∼ pinit and setting
+Xt+h ∼pt+h|t(·|Xt)
+Now, this would work if we knew pt+h|t(·|Xt). However, for all but the simplest CTMCs, we typically do not know
+the transition kernel in closed form and only have access to the rate matrix Qt. Still, by Equation (87):
+pt+h|t(Xt+h = y|Xt = x) = pt|t(Xt = y|Xt = x) + hQt(y|x) + Rt(h) = 1y=x + hQt(y|x) + Rt(h)
+where Rt(h) is an error term that we can neglect for small h. Therefore, for small h, we can set
+pt+h|t(Xt+h = y|Xt = x) ≈ 1y=x + hQt(y|x) =: ˜pt+h|t(y|x)
+56

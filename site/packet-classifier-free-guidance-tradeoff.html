@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Amplifying the Prompt Difference Sharpens Alignment While Shrinking Diversity — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mit6s184-classifier-free-guidance · boundary_constraint</div>
+      <h1>Why Amplifying the Prompt Difference Sharpens Alignment While Shrinking Diversity</h1>
+      <p class="sd-lead">Why does pushing a generator harder to follow your prompt make outputs cleaner at first, then weirdly repetitive?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> prompt, push, sharp, variety, limit</p>
+        <p>Comparing the prompted direction against the plain unprompted direction isolates what makes your prompt special. Giving that special difference an extra push steers away from blurry hybrids toward sharp examples. Pushing past a sweet-spot limit collapses variety so every output looks like the same exaggerated stereotype.</p>
+        <p><strong>What flips the answer:</strong> If you need broad variety across rare styles rather than one textbook prototype, a high push works against you.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Classifier-free guidance extrapolates beyond the prompted velocity by adding w times the difference between the prompted velocity and the unprompted velocity.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Boosting the prompt-specific direction steers samples sharply toward high-probability prototypes of the requested label without training a separate noisy-image classifier.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (boundary_constraint)</div><p>Sharpening the conditional density trades away tail diversity and can push samples into over-saturated artifacts when guidance weight w is pushed too high.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Turning up the contrast knob on a photo makes the main subject pop crisply, but cranking it too high blows out subtle shadows and makes every photo look identical.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>Increasing guidance weight w past a moderate range lowers variety across samples and introduces color saturation artifacts instead of improving realism.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Asking an illustrator to make a drawing &#x27;even more clearly a golden retriever&#x27; until every single sketch looks like the exact same sunlit studio dog.</p>
+        <p><strong>What the analogy does not preserve:</strong> An illustrator understands meaning consciously, whereas guidance blindly extrapolates a linear vector difference that may not even correspond to a valid probability distribution.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A music generator trained with prompt dropout produces bland tracks at guidance weight 1, crisp genre tracks at weight 4, and harsh clipping loops at weight 15. Explain the three regimes.</p>
+        <p><strong>Same mechanism:</strong> Linear extrapolation of the conditional-unconditional gap sharpens modes at moderate weight and overshoots valid data boundaries at extreme weight.</p>
+        <p><strong>Strong answer:</strong> Identifies weight 1 as broad/unsharpened conditional sampling, weight 4 as mode-sharpening toward clear genre prototypes, and weight 15 as diversity collapse and boundary overshoot.</p>
+        <p><strong>Partial answer:</strong> Says weight 15 is too strong without explaining the diversity-vs-fidelity tradeoff.</p>
+        <p><strong>Misconception:</strong> Assumes higher guidance weight always strictly improves sample fidelity.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Classifier-Free Guidance (CFG)</strong></td><td>Extrapolating the difference between prompted and unprompted velocity fields to sharpen prompt adherence.</td></tr><tr><td><strong>Fidelity-diversity tradeoff</strong></td><td>The unavoidable tension between crisp typical prototypes and wide coverage of all plausible outputs.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/sec05_guidance_cfg.txt</code> (SHA-256: <code>d889f7bcde3399ab...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers CFG derivation and behavior from MIT 6.S184 2026 notes; exact optimal guidance weight varies by dataset and schedule.</p>
+        <ul><li><code>raw-material/sources/sec05_guidance_cfg.txt: Guided generation and Classifier-Free Guidance</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

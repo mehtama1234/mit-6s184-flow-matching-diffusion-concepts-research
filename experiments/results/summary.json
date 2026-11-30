@@ -1,0 +1,73 @@
+{
+  "experiments": [
+    {
+      "id": "straight_vs_curved_euler",
+      "title": "Experiment 1: Straight Path (5 Steps) vs Curved Path Euler Drift",
+      "limit": "waiting_or_movement",
+      "finding": "A straight constant-velocity path has 0.0000 error in 5 Euler steps, while a curved schedule incurs 0.1488 error at 5 steps and needs 50 steps to reach 0.0156.",
+      "chart_title": "Endpoint Discretization Error (lower is better)",
+      "bars": [
+        {
+          "label": "Curved path (5 Euler steps)",
+          "value": 0.1488,
+          "display": "err = 0.1488",
+          "highlight": false
+        },
+        {
+          "label": "Curved path (50 Euler steps)",
+          "value": 0.0156,
+          "display": "err = 0.0156",
+          "highlight": false
+        },
+        {
+          "label": "Straight OT path (5 steps)",
+          "value": 0.0005,
+          "display": "err = 0.0000",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "cfm_unbiased_mean",
+      "title": "Experiment 2: Single-Pair CFM Regression Recovers Marginal Velocity",
+      "limit": "information",
+      "finding": "Regressing on 4,000 individual noise-to-data pairs estimates v=0.745 vs exact marginal velocity 0.800 (error 0.055).",
+      "chart_title": "Learned Conditional Flow vs Exact Marginal Velocity",
+      "bars": [
+        {
+          "label": "Exact marginal velocity",
+          "value": 0.8,
+          "display": "v = 0.800",
+          "highlight": true
+        },
+        {
+          "label": "CFM pairwise regression",
+          "value": 0.745,
+          "display": "v = 0.745",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "tweedie_score_denoising",
+      "title": "Experiment 3: Optimal Denoiser Direction Matches Exact Log-Density Score",
+      "limit": "information",
+      "finding": "At noisy point y=5.0, exact score is -1.000 and Tweedie denoiser pull (E[x|y]-y)/sigma^2 is -1.000 (exact identity).",
+      "chart_title": "Magnitude of Uphill Pull Toward Clean Mode at y=5.0",
+      "bars": [
+        {
+          "label": "Exact log-density score |s(y)|",
+          "value": 1.0,
+          "display": "s(y) = -1.000",
+          "highlight": true
+        },
+        {
+          "label": "Denoiser pull |(E[x|y]-y)/s^2|",
+          "value": 1.0,
+          "display": "pull = -1.000",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Running Diffusion in Compressed Latent Space Removes Imperceptible Pixel Waste — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:mit6s184-latent-space-compression · waiting_or_movement</div>
+      <h1>Why Running Diffusion in Compressed Latent Space Removes Imperceptible Pixel Waste</h1>
+      <p class="sd-lead">Why do modern image and video generators refine a tiny hidden sketch instead of raw pixels?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> sketch, detail, repeat, cost, loss</p>
+        <p>Refining a full high-resolution picture dozens of times wastes huge cost adjusting tiny pixel details no eye can see. Shrinking the picture into a compact sketch first lets every repeat step run far faster. Once the sketch is clean, a single final pass paints the full detail back.</p>
+        <p><strong>What flips the answer:</strong> Any fine detail like small letters that gets erased during the initial shrink is a permanent loss that the final pass cannot recover.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Latent diffusion first compresses raw pixels through a learned autoencoder into a much smaller spatial grid and runs iterative flow/diffusion steps only inside that compact grid.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Most raw pixel variance is imperceptible high-frequency texture; stripping it once before iterative sampling slashes compute per step by 16x–64x while preserving semantic layout.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Iterative sampling multiplies per-step compute by the number of solver steps, so operating on raw megapixels wastes most flops denoising invisible pixel noise.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Drafting a house floor plan on a small index card and revising it twenty times quickly, then rendering the full-resolution blueprint only once at the end.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If the autoencoder discards fine details like tiny text or hands, even a perfect diffusion model in latent space can never reconstruct those details at decode time.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Editing a movie using lightweight proxy clips for dozens of cuts and exporting the raw 8K footage only once at the very end.</p>
+        <p><strong>What the analogy does not preserve:</strong> Video proxies preserve a lossless link back to the original 8K camera files, whereas a learned latent encoder permanently discards information outside its bottleneck.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A 3D protein generator runs diffusion over coarse backbone coordinates first and fills side-chain atoms in one final pass. What fails if the coarse representation drops a key chemical bond angle?</p>
+        <p><strong>Same mechanism:</strong> Compressing before iterative refinement cuts repeated compute, bounded strictly by what the encoder preserves.</p>
+        <p><strong>Strong answer:</strong> Explains that iterative compute drops sharply on the coarse coordinates, but any dropped bond-angle information creates an unrecoverable reconstruction ceiling.</p>
+        <p><strong>Partial answer:</strong> Notes that coarse refinement is faster without naming the encoder bottleneck ceiling.</p>
+        <p><strong>Misconception:</strong> Thinks running more diffusion steps in latent space can recover details destroyed by the encoder.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Latent Diffusion / Latent Flow</strong></td><td>Running iterative denoising inside a compressed autoencoder grid rather than raw pixel space.</td></tr><tr><td><strong>Perceptual compression bottleneck</strong></td><td>The information ceiling set by how accurately the encoder-decoder reconstructs fine details.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/sec06_architectures_sampling.txt</code> (SHA-256: <code>49ec017936adccca...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers architectural scaling from MIT 6.S184 2026 notes; exact compression factors depend on autoencoder design.</p>
+        <ul><li><code>raw-material/sources/sec06_architectures_sampling.txt: U-Net, DiT, and latent-space architectures</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

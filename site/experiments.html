@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-GPU Lab — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">Deterministic Pure-Python Lab</div>
+      <h1>Zero-GPU Verification Experiments</h1>
+      <p class="sd-lead">Measured local reruns testing the core quantitative mechanisms behind MIT 6.S184 (Flow &amp; Diffusion 2026).</p>
+    </div>
+  </header>
+  <main class="sd-wrap"><section class="sd-section"><div class="sd-box">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Experiment 1: Straight Path (5 Steps) vs Curved Path Euler Drift</h3>
+  <p>A straight constant-velocity path has 0.0000 error in 5 Euler steps, while a curved schedule incurs 0.1488 error at 5 steps and needs 50 steps to reach 0.0156.</p>
+  <svg class="sd-svg" viewBox="0 0 920 188" role="img" aria-label="Endpoint Discretization Error (lower is better)">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Endpoint Discretization Error (lower is better)</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Curved path (5 Euler steps)</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">err = 0.1488</text><text x="16" y="106" font-size="13" fill="currentColor">Curved path (50 Euler steps)</text><rect x="270" y="88" width="52" height="24" rx="4" fill="#5c534d"/><text x="332" y="105" font-size="13" font-weight="700" fill="currentColor">err = 0.0156</text><text x="16" y="150" font-size="13" fill="currentColor">Straight OT path (5 steps)</text><rect x="270" y="132" width="8" height="24" rx="4" fill="#b54524"/><text x="288" y="149" font-size="13" font-weight="700" fill="currentColor">err = 0.0000</text></g>
+</svg>
+</div><div class="sd-box">
+  <span class="sd-pill">information</span>
+  <h3>Experiment 2: Single-Pair CFM Regression Recovers Marginal Velocity</h3>
+  <p>Regressing on 4,000 individual noise-to-data pairs estimates v=0.745 vs exact marginal velocity 0.800 (error 0.055).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="Learned Conditional Flow vs Exact Marginal Velocity">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Learned Conditional Flow vs Exact Marginal Velocity</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Exact marginal velocity</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#b54524"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">v = 0.800</text><text x="16" y="106" font-size="13" fill="currentColor">CFM pairwise regression</text><rect x="270" y="88" width="465" height="24" rx="4" fill="#b54524"/><text x="745" y="105" font-size="13" font-weight="700" fill="currentColor">v = 0.745</text></g>
+</svg>
+</div><div class="sd-box">
+  <span class="sd-pill">information</span>
+  <h3>Experiment 3: Optimal Denoiser Direction Matches Exact Log-Density Score</h3>
+  <p>At noisy point y=5.0, exact score is -1.000 and Tweedie denoiser pull (E[x|y]-y)/sigma^2 is -1.000 (exact identity).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="Magnitude of Uphill Pull Toward Clean Mode at y=5.0">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Magnitude of Uphill Pull Toward Clean Mode at y=5.0</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Exact log-density score |s(y)|</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#b54524"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">s(y) = -1.000</text><text x="16" y="106" font-size="13" fill="currentColor">Denoiser pull |(E[x|y]-y)/s^2|</text><rect x="270" y="88" width="500" height="24" rx="4" fill="#b54524"/><text x="780" y="105" font-size="13" font-weight="700" fill="currentColor">pull = -1.000</text></g>
+</svg>
+</div></section></main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>
