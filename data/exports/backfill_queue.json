@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-01T00:22:47+00:00",
+  "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "mit-6s184-flow-matching-diffusion-concepts-research",
+  "files_scanned": 14,
+  "new_files": 14,
+  "changed_files": 0,
+  "unchanged_files": 0,
+  "existing_mml_packets": 0,
+  "cluster_count": 2,
+  "wave_size": 4,
+  "waves": [
+    {
+      "wave": 1,
+      "clusters": [
+        "analysis",
+        "raw-material"
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "analysis",
+      "file_count": 7,
+      "new_or_changed": 7,
+      "total_kb": 26.0,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "analysis/why-ladder/INDEX.md",
+        "analysis/why-ladder/classifier-free-guidance-tradeoff.md",
+        "analysis/why-ladder/conditional-flow-matching-trick.md",
+        "analysis/why-ladder/latent-space-diffusion-compression.md",
+        "analysis/why-ladder/ode-sde-marginal-equivalence.md"
+      ],
+      "all_files": [
+        "analysis/why-ladder/INDEX.md",
+        "analysis/why-ladder/classifier-free-guidance-tradeoff.md",
+        "analysis/why-ladder/conditional-flow-matching-trick.md",
+        "analysis/why-ladder/latent-space-diffusion-compression.md",
+        "analysis/why-ladder/ode-sde-marginal-equivalence.md",
+        "analysis/why-ladder/score-function-and-denoising.md",
+        "analysis/why-ladder/straight-paths-vs-curved-trajectories.md"
+      ]
+    },
+    {
+      "cluster": "raw-material",
+      "file_count": 7,
+      "new_or_changed": 7,
+      "total_kb": 188.6,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/sources/mit-6s184-home.html",
+        "raw-material/sources/sec01_ode_sde_foundations.txt",
+        "raw-material/sources/sec02_flow_matching_vector_fields.txt",
+        "raw-material/sources/sec03_score_matching_diffusion.txt",
+        "raw-material/sources/sec04_conditional_vs_marginal.txt"
+      ],
+      "all_files": [
+        "raw-material/sources/mit-6s184-home.html",
+        "raw-material/sources/sec01_ode_sde_foundations.txt",
+        "raw-material/sources/sec02_flow_matching_vector_fields.txt",
+        "raw-material/sources/sec03_score_matching_diffusion.txt",
+        "raw-material/sources/sec04_conditional_vs_marginal.txt",
+        "raw-material/sources/sec05_guidance_cfg.txt",
+        "raw-material/sources/sec06_architectures_sampling.txt"
+      ]
+    }
+  ]
+}
