@@ -1,54 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Evidence Ledger — MIT 6.S184 (Flow &amp; Diffusion 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · MIT 6.S184</title>
+<link rel="stylesheet" href="sd-kit/site.css">
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">MIT 6.S184 (Flow &amp; Diffusion 2026)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
-      <h1>Pinned Sources &amp; Review Gate</h1>
-      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://diffusion.csail.mit.edu/">https://diffusion.csail.mit.edu/</a></p>
-    </div>
-  </header>
-  <main class="sd-wrap"><section class="sd-section">
-    <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
-      <tbody><tr><td>course_concept:mit6s184-classifier-free-guidance</td><td><code>raw-material/sources/sec05_guidance_cfg.txt</code></td><td><code>d889f7bcde3399ab...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-conditional-flow-matching</td><td><code>raw-material/sources/sec02_flow_matching_vector_fields.txt</code></td><td><code>b2154ea76e2e419f...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-latent-space-compression</td><td><code>raw-material/sources/sec06_architectures_sampling.txt</code></td><td><code>49ec017936adccca...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-ode-sde-equivalence</td><td><code>raw-material/sources/sec04_conditional_vs_marginal.txt</code></td><td><code>3d44414b55d9425b...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-score-denoising-equivalence</td><td><code>raw-material/sources/sec03_score_matching_diffusion.txt</code></td><td><code>b42f23eb91490096...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:mit6s184-straight-paths-sampling-steps</td><td><code>raw-material/sources/sec01_ode_sde_foundations.txt</code></td><td><code>c0450335d8de37e2...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
-    </table>
-  </section></main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>MIT 6.S184: Flow Matching and Diffusion Models (IAP 2026)</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">MIT 6.S184</p><h1 class="sx-h1">Sources</h1><p class="sx-lede">Source: The 2026 lecture notes of MIT 6.S184 (Generative AI with Stochastic Differential Equations), and short concept notes and small re-runs written from them.</p><section aria-label="Notes"><ul class="sx-notes"><li>The material is one set of lecture notes, cut into six parts. The part names in the files do not always match what each part holds, so the pages follow the notes’ own chapter titles.</li><li>The units are the notes’ chapters 1 to 6 (chapters 1 and 2 share one unit). Chapter 7, discrete diffusion for language, is not drawn.</li><li>Three numbers per concept at most come from a short re-run of the lecture’s idea, not from the lecture itself; they are marked Illustrative.</li><li>Numbers marked as the lecture’s are printed in the notes. Sums and ratios we worked out are our reading.</li><li>Everyday pictures are analogies: each keeps the mechanism and drops detail.</li><li>Only the straight paths and the single-pair training concepts, and the score check, have re-run numbers. The other concepts rest on the notes’ text alone.</li></ul></section><section aria-label="Flows: following a velocity field"><h2 class="sx-h2">Unit 1 · Flows: following a velocity field</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Flows: following a velocity field</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>A flow follows a velocity field in small steps: Year of the lecture notes</td><td>2,026 year</td><td>From the lecture code</td><td>raw-material/sources/sec01_ode_sde_foundations.txt</td><td>MIT Class 6.S184: Generative AI With Stochastic Differential Equations, 2026</td></tr>
+<tr><td>Straight paths need fewer sampling steps: Curved path error after 5 Euler steps</td><td>0.149 error</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>a curved schedule incurs 0.1488 error at 5 steps (Our run of the lecture idea: Euler steps along a curved and a straight path)</td></tr>
+<tr><td>Straight paths need fewer sampling steps: Curved path error after 50 Euler steps</td><td>0.016 error</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>needs 50 steps to reach 0.0156</td></tr>
+<tr><td>Straight paths need fewer sampling steps: Straight path error after 5 Euler steps</td><td>0 error</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>has 0.0000 error in 5 Euler steps</td></tr>
+</tbody></table></div></section>
+<section aria-label="Flow matching: learning the field from pairs"><h2 class="sx-h2">Unit 2 · Flow matching: learning the field from pairs</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Flow matching: learning the field from pairs</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Matching one pair at a time recovers the whole field: Noise-to-data pairs in the re-run</td><td>4,000 pairs</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>Regressing on 4,000 individual noise-to-data pairs</td></tr>
+<tr><td>Matching one pair at a time recovers the whole field: Exact marginal velocity</td><td>0.8 velocity</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>exact marginal velocity 0.800</td></tr>
+<tr><td>Matching one pair at a time recovers the whole field: Velocity found from the pairs</td><td>0.745 velocity</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>estimates v=0.745</td></tr>
+<tr><td>Matching one pair at a time recovers the whole field: Gap between the two velocities</td><td>0.055 velocity</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>(error 0.055)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Scores and SDEs: denoising and noise"><h2 class="sx-h2">Unit 3 · Scores and SDEs: denoising and noise</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Scores and SDEs: denoising and noise</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Predicting the added noise points back toward real data: Noisy point in the re-run</td><td>5 position</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>At noisy point y=5.0</td></tr>
+<tr><td>Predicting the added noise points back toward real data: Exact score at that point</td><td>-1 score</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>exact score is -1.000</td></tr>
+<tr><td>Predicting the added noise points back toward real data: Denoiser pull at that point</td><td>-1 score</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>denoiser pull (E[x|y]-y)/sigma^2 is -1.000</td></tr>
+</tbody></table></div></section>
+<section aria-label="Guidance: steering toward a prompt"><h2 class="sx-h2">Unit 4 · Guidance: steering toward a prompt</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Guidance: steering toward a prompt</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Pushing harder on the prompt trades variety for fit: Guidance scale in the left picture</td><td>1 guidance scale</td><td>From the lecture code</td><td>raw-material/sources/sec03_score_matching_diffusion.txt</td><td>Guidance scale set to w = 1.0 (Lecture notes, figure on classifier-free guidance for hand-written digits)</td></tr>
+<tr><td>Pushing harder on the prompt trades variety for fit: Guidance scale in the middle picture</td><td>2 guidance scale</td><td>From the lecture code</td><td>raw-material/sources/sec03_score_matching_diffusion.txt</td><td>Middle: Guidance scale set to w = 2.0</td></tr>
+<tr><td>Pushing harder on the prompt trades variety for fit: Guidance scale in the right picture</td><td>4 guidance scale</td><td>From the lecture code</td><td>raw-material/sources/sec03_score_matching_diffusion.txt</td><td>Right: Guidance scale set to w = 4.0</td></tr>
+<tr><td>Pushing harder on the prompt trades variety for fit: Low end of the guidance weight in Stable Diffusion 3</td><td>2 guidance scale</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>classifier-free guidance weight between 2.0-5.0</td></tr>
+<tr><td>Pushing harder on the prompt trades variety for fit: High end of the guidance weight in Stable Diffusion 3</td><td>5 guidance scale</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>classifier-free guidance weight between 2.0-5.0</td></tr>
+</tbody></table></div></section>
+<section aria-label="Large-scale generators: working in latent space"><h2 class="sx-h2">Unit 5 · Large-scale generators: working in latent space</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Large-scale generators: working in latent space</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>A network that takes an image and returns an image: Image side going into the U-Net example</td><td>256 pixels</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>(Cinput, H, W ) = (3, 256, 256)</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: Image side in the notes example</td><td>1,024 pixels</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>a 1024 × 1024 image with three RGB color channels</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: Downsampling factor in the notes example</td><td>16 times</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>k = 3 × 1024 16 × 1024 16</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: Values in the full image</td><td>3,145,728 values</td><td>Our reading</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>a 1024 × 1024 image with three RGB color channels</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: Values in the compact sketch</td><td>12,288 values</td><td>Our reading</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>k = 3 × 1024 16 × 1024 16</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: How many times fewer values the sketch holds</td><td>256 times</td><td>Our reading</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>k = 3 × 1024 16 × 1024 16</td></tr>
+<tr><td>Refining a small sketch instead of every pixel: Sampling steps in Stable Diffusion 3</td><td>50 steps</td><td>From the lecture code</td><td>raw-material/sources/sec04_conditional_vs_marginal.txt</td><td>they use 50 steps (i.e. they have to evaluate the network 50 times)</td></tr>
+</tbody></table></div></section></main>
+<nav class="sx-nav" aria-label="Pages"><a href="index.html">MIT 6.S184</a></nav>
 </body>
 </html>
