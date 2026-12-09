@@ -1,0 +1,92 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mit6s184-classifier-free-guidance",
+  "kind": "course_lecture",
+  "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research",
+  "title": "Why Amplifying the Prompt Difference Sharpens Alignment While Shrinking Diversity",
+  "question_and_purpose": "Why does pushing a generator harder to follow your prompt make outputs cleaner at first, then weirdly repetitive?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "prompt",
+    "push",
+    "sharp",
+    "variety",
+    "limit"
+  ],
+  "layer_1_plain_answer": "Comparing the prompted direction against the plain unprompted direction isolates what makes your prompt special. Giving that special difference an extra push steers away from blurry hybrids toward sharp examples. Pushing past a sweet-spot limit collapses variety so every output looks like the same exaggerated stereotype.",
+  "why_ladder": {
+    "what_changed": "Classifier-free guidance extrapolates beyond the prompted velocity by adding w times the difference between the prompted velocity and the unprompted velocity.",
+    "why_it_helps": "Boosting the prompt-specific direction steers samples sharply toward high-probability prototypes of the requested label without training a separate noisy-image classifier.",
+    "why_that_matters": "Sharpening the conditional density trades away tail diversity and can push samples into over-saturated artifacts when guidance weight w is pushed too high.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Turning up the contrast knob on a photo makes the main subject pop crisply, but cranking it too high blows out subtle shadows and makes every photo look identical.",
+    "disproof_test": "Increasing guidance weight w past a moderate range lowers variety across samples and introduces color saturation artifacts instead of improving realism."
+  },
+  "familiar_situation": {
+    "example": "Asking an illustrator to make a drawing 'even more clearly a golden retriever' until every single sketch looks like the exact same sunlit studio dog.",
+    "what_analogy_does_not_preserve": "An illustrator understands meaning consciously, whereas guidance blindly extrapolates a linear vector difference that may not even correspond to a valid probability distribution."
+  },
+  "concepts": [
+    {
+      "word": "prompt",
+      "meaning": "The text or class condition steering what the generator should produce."
+    },
+    {
+      "word": "push",
+      "meaning": "Multiplying the prompt-minus-unprompted velocity difference by guidance weight w."
+    },
+    {
+      "word": "sharp",
+      "meaning": "Concentrating samples tightly around the most typical prototype of the prompt."
+    },
+    {
+      "word": "variety",
+      "meaning": "Spread across diverse valid styles and rare examples matching the prompt."
+    },
+    {
+      "word": "limit",
+      "meaning": "The data-manifold boundary beyond which over-amplified samples clip or saturate."
+    }
+  ],
+  "relationships": [
+    "Raising guidance weight w concentrates mass near the conditional mode, shrinking sample variance.",
+    "Extreme guidance weights push trajectories past valid data boundaries into saturated artifacts."
+  ],
+  "mechanism": [
+    "Train one model with random prompt dropout so it predicts both prompted and unprompted velocities.",
+    "At sampling time, compute the difference between prompted and unprompted velocities.",
+    "Extrapolate along that difference by guidance weight w to sharpen prompt alignment."
+  ],
+  "boundary": "Optimal guidance weight w varies by dataset and schedule; linear extrapolation of score differences can overshoot valid data boundaries.",
+  "precise_terms": [
+    {
+      "term": "Classifier-Free Guidance (CFG)",
+      "plain_anchor": "giving an extra push to the difference between prompted and unprompted directions"
+    },
+    {
+      "term": "Fidelity-diversity tradeoff",
+      "plain_anchor": "the tension between sharp typical prototypes and wide variety across valid outputs"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/sec03_score_matching_diffusion.txt",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers CFG derivation and behavior from MIT 6.S184 notes; exact optimal guidance weight varies by dataset and schedule.",
+    "source_sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"
+  },
+  "challenge": "Objection: Doesn't higher guidance weight always make outputs better? Check: In labs/lab04_classifier_free_guidance_tradeoff.py, increasing CFG weight shrinks sample variance monotonically and pushes mean distance past the valid mode.",
+  "transfer": {
+    "scenario": "A music generator trained with prompt dropout produces bland tracks at guidance weight 1, crisp genre tracks at weight 4, and harsh clipping loops at weight 15.",
+    "question": "Explain the three regimes using the fidelity-diversity tradeoff."
+  },
+  "rubric": {
+    "strong": "Identifies weight 1 as broad unsharpened conditional sampling, weight 4 as mode-sharpening toward clear genre prototypes, and weight 15 as diversity collapse and boundary overshoot.",
+    "partial": "Says weight 15 is too strong without explaining the diversity-vs-fidelity tradeoff.",
+    "misconception": "Assumes higher guidance weight always strictly improves sample fidelity."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

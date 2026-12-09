@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-09T16:18:19+00:00",
+  "labs_count": 4,
+  "all_passed": true,
+  "labs": [
+    {
+      "lab_id": "lab01_conditional_flow_matching_trick",
+      "topic": "Conditional Flow Matching Trick",
+      "fundamental_limit": "information",
+      "metrics": {
+        "sample_pairs": 20000,
+        "true_marginal_velocity": 0.8,
+        "cfm_mse_minimizer": 0.8167,
+        "absolute_error": 0.0167
+      },
+      "passed": true
+    },
+    {
+      "lab_id": "lab02_score_function_and_denoising",
+      "topic": "Score Function and Denoising Equivalence",
+      "fundamental_limit": "information",
+      "metrics": {
+        "probe_point_y": 5.0,
+        "exact_score_at_y5": -1.0,
+        "tweedie_pull_at_y5": -1.0,
+        "max_identity_gap": 0.0
+      },
+      "passed": true
+    },
+    {
+      "lab_id": "lab03_ode_sde_marginal_equivalence",
+      "topic": "ODE and SDE Marginal Equivalence",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "exact_var_t1": 1.406,
+        "ode_ideal_var": 1.3822,
+        "sde_ideal_var": 1.5225,
+        "ode_biased_mean_drift": -0.4047,
+        "sde_biased_mean_drift": 0.1378
+      },
+      "passed": true
+    },
+    {
+      "lab_id": "lab04_classifier_free_guidance_tradeoff",
+      "topic": "Classifier-Free Guidance Tradeoff",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "w1_mean": 1.7286,
+        "w1_diversity_std": 1.0096,
+        "w3_mean": 2.7958,
+        "w3_diversity_std": 0.7285,
+        "w8_mean_overshoot": 3.252,
+        "w8_diversity_std": 0.4679
+      },
+      "passed": true
+    }
+  ]
+}

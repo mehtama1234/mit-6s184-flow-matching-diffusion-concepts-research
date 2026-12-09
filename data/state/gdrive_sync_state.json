@@ -1,0 +1,68 @@
+{
+  "root_folder_id": "1QJhgTUV1xJFXwEN8HOiIeI6eON80WCmu",
+  "subfolder_id": "18mYWItzVB8Sf8ITZN3cHJ8WUY5VjpPNk",
+  "files": {
+    "classifier-free-guidance-tradeoff-clean-writeup.md": {
+      "id": "1yAjVHTYioiBf_NUJvggn9cSoCwzQiZpLIZxC5c6b2eo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:23+00:00"
+    },
+    "classifier-free-guidance-tradeoff-notebooklm-source.md": {
+      "id": "1UrFOijYDbcNDnJDBZ9AR2pOrQat9k9UDTw6xdff9Z28",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:25+00:00"
+    },
+    "conditional-flow-matching-trick-clean-writeup.md": {
+      "id": "19vRkeDmEahX6Anm_V93ZQRxSXl0xW1rMA8fWX1UPfFQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:28+00:00"
+    },
+    "conditional-flow-matching-trick-notebooklm-source.md": {
+      "id": "1B8GU4k3q51wxSGheFo76Ngj7y_YiwnDJcJhHXSaCJy8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:30+00:00"
+    },
+    "ode-sde-marginal-equivalence-clean-writeup.md": {
+      "id": "19V_vU9pc7lC5pD0rtj8d5azC8bx21uKp2bgnzPi_A-o",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:33+00:00"
+    },
+    "ode-sde-marginal-equivalence-notebooklm-source.md": {
+      "id": "1LB8isFllCbM2Guj-UjhiBRLSLsJoYfhYJo9Q_VtjBKo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:35+00:00"
+    },
+    "score-function-and-denoising-clean-writeup.md": {
+      "id": "1YQd8KobAclSEna6xdvhKoQMtu7PWbY4DM7Ph0T0Bqj0",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:37+00:00"
+    },
+    "score-function-and-denoising-notebooklm-source.md": {
+      "id": "1ObiRO9xIQEa2L_Hrnb-ReqYnC4TVB7tUKBXW1JhH7KQ",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:18:40+00:00"
+    },
+    "classifier-free-guidance-tradeoff-podcast-prompt.txt": {
+      "id": "1fybcJxRd-uj-3zRsPZ_jKjsaPPkffCjm",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:41+00:00"
+    },
+    "conditional-flow-matching-trick-podcast-prompt.txt": {
+      "id": "1KdF-azW_El36sC_IGqXu_PI-iRPXs-bJ",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:42+00:00"
+    },
+    "ode-sde-marginal-equivalence-podcast-prompt.txt": {
+      "id": "1eiss8iTaj6jfTgwi1Dyux7cd9qAWs_cb",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:43+00:00"
+    },
+    "score-function-and-denoising-podcast-prompt.txt": {
+      "id": "1kB49abDrvdBx0NoepFQFPV61YamCrZxk",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:44+00:00"
+    }
+  },
+  "subfolder_url": "https://drive.google.com/drive/folders/18mYWItzVB8Sf8ITZN3cHJ8WUY5VjpPNk",
+  "updated_at": "2026-12-09T16:18:44+00:00"
+}

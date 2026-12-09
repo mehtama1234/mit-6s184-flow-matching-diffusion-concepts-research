@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="research-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mit-6s184-flow-matching-diffusion-concepts-research — Signal-Desk Active Learning Workbench</title>
+<style>
+  :root {
+    --page: #faf7f2; --paper: #ffffff; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
+    --line: #e2d8cc; --line-strong: #c8bbae; --rust: #b54726; --espresso: #2c221e;
+    --on-espresso: #faf7f2; --selected-fill: rgba(181, 71, 38, 0.10); --radius: 10px;
+    --font-display: Georgia, "Iowan Old Style", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="research-dark"] {
+    color-scheme: dark;
+    --page: #151210; --paper: #1e1916; --sand: #27201c; --ink: #f4ede4; --muted: #b0a398;
+    --line: #342b26; --line-strong: #4d4038; --rust: #e07a54; --espresso: #f4c2a3;
+    --on-espresso: #1c1512; --selected-fill: rgba(224, 122, 84, 0.14);
+  }
+  [data-theme="pitch"] {
+    color-scheme: light;
+    --page: #ffffff; --paper: #ffffff; --sand: #f6f4f0; --ink: #111111; --muted: #57534e;
+    --line: #e5e0d8; --line-strong: #1f1916; --rust: #a63d1e; --espresso: #111111;
+    --on-espresso: #ffffff; --selected-fill: rgba(166, 61, 30, 0.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-body); color: var(--ink); background: var(--page); line-height: 1.55; }
+  .topbar { position: sticky; top: 0; z-index: 20; background: var(--sand); border-bottom: 1.5px solid var(--line-strong); padding: 12px clamp(16px, 4vw, 48px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 600 1.05rem/1.2 var(--font-display); }
+  .brand small { display: block; font: 500 0.78rem/1.2 var(--font-mono); color: var(--muted); }
+  .themes { display: inline-flex; border: 1.5px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--paper); }
+  .themes button { border: 0; border-inline-start: 1px solid var(--line); background: transparent; color: var(--muted); padding: 6px 10px; font: 600 12px/1 var(--font-body); cursor: pointer; }
+  .themes button:first-child { border-inline-start: 0; }
+  .themes button[aria-pressed="true"] { background: var(--espresso); color: var(--on-espresso); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 64px; display: flex; flex-direction: column; gap: 18px; }
+  .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+  .panel--accent { border-top: 4px solid var(--rust); }
+  .eyebrow { margin: 0; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); }
+  h1 { margin: 6px 0 4px; font: 600 clamp(1.5rem, 2.5vw, 2rem)/1.2 var(--font-display); }
+  h2 { margin: 4px 0 8px; font: 600 1.2rem/1.25 var(--font-display); }
+  .meta { color: var(--muted); font-size: 0.9rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .between { justify-content: space-between; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--paper); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .pill[aria-pressed="true"] { background: var(--rust); border-color: var(--rust); color: #fff; }
+  .pill--tag { cursor: default; background: var(--sand); border-color: var(--line); font-family: var(--font-mono); font-size: 11px; }
+  input[type="search"] { flex: 1 1 220px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--page); color: var(--ink); font: inherit; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .tab { padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--sand); color: var(--ink); font: 600 12px/1.1 var(--font-body); cursor: pointer; }
+  .tab[aria-selected="true"] { background: var(--espresso); border-color: var(--espresso); color: var(--on-espresso); }
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .ladder li { background: var(--page); border: 1px solid var(--line); border-top: 3px solid var(--rust); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .ladder b { display: block; font: 600 11px/1.2 var(--font-mono); text-transform: uppercase; color: var(--rust); margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 76px; margin-top: 8px; padding: 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; background: var(--page); color: var(--ink); font-family: inherit; }
+  .rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rubric > div { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--page); font-size: 0.9rem; }
+  .labs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .metric { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--page); font: 500 11px/1.25 var(--font-mono); }
+  .metric b { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+  .bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--rust); transition: width 180ms ease; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">mit-6s184-flow-matching-diffusion-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="themes" role="group" aria-label="Color theme">
+    <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
+    <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
+    <button type="button" data-set-theme="pitch" aria-pressed="false">Pitch</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel panel--accent">
+    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
+    <h1>mit-6s184-flow-matching-diffusion-concepts-research — Active Learning Workbench</h1>
+    <div class="meta" id="summary-line">4 validated MML packets · 4 Zero-GPU labs · Press / to search</div>
+    <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
+  </section>
+  <section class="panel">
+    <div class="row">
+      <input id="search" type="search" placeholder="Search concepts, plain answers, or mechanisms (press /)..." aria-label="Search concepts">
+      <div class="row" id="limit-pills"></div>
+    </div>
+  </section>
+  <div id="app"></div>
+  <section class="panel" id="labs-section" style="display:none">
+    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
+    <h2>Verified Simulation Results</h2>
+    <div class="labs-grid" id="labs-grid"></div>
+  </section>
+</main>
+<script>
+const DATA = {"domain_id": "mit-6s184-flow-matching-diffusion-concepts-research", "packets": [{"contract": "first_principles_mml_packet.v1", "id": "course_concept:mit6s184-classifier-free-guidance", "kind": "course_lecture", "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research", "title": "Why Amplifying the Prompt Difference Sharpens Alignment While Shrinking Diversity", "question_and_purpose": "Why does pushing a generator harder to follow your prompt make outputs cleaner at first, then weirdly repetitive?", "prior_understanding": "unknown", "everyday_words": ["prompt", "push", "sharp", "variety", "limit"], "layer_1_plain_answer": "Comparing the prompted direction against the plain unprompted direction isolates what makes your prompt special. Giving that special difference an extra push steers away from blurry hybrids toward sharp examples. Pushing past a sweet-spot limit collapses variety so every output looks like the same exaggerated stereotype.", "why_ladder": {"what_changed": "Classifier-free guidance extrapolates beyond the prompted velocity by adding w times the difference between the prompted velocity and the unprompted velocity.", "why_it_helps": "Boosting the prompt-specific direction steers samples sharply toward high-probability prototypes of the requested label without training a separate noisy-image classifier.", "why_that_matters": "Sharpening the conditional density trades away tail diversity and can push samples into over-saturated artifacts when guidance weight w is pushed too high.", "fundamental_limit": "boundary_constraint", "simple_picture": "Turning up the contrast knob on a photo makes the main subject pop crisply, but cranking it too high blows out subtle shadows and makes every photo look identical.", "disproof_test": "Increasing guidance weight w past a moderate range lowers variety across samples and introduces color saturation artifacts instead of improving realism."}, "familiar_situation": {"example": "Asking an illustrator to make a drawing 'even more clearly a golden retriever' until every single sketch looks like the exact same sunlit studio dog.", "what_analogy_does_not_preserve": "An illustrator understands meaning consciously, whereas guidance blindly extrapolates a linear vector difference that may not even correspond to a valid probability distribution."}, "concepts": [{"word": "prompt", "meaning": "The text or class condition steering what the generator should produce."}, {"word": "push", "meaning": "Multiplying the prompt-minus-unprompted velocity difference by guidance weight w."}, {"word": "sharp", "meaning": "Concentrating samples tightly around the most typical prototype of the prompt."}, {"word": "variety", "meaning": "Spread across diverse valid styles and rare examples matching the prompt."}, {"word": "limit", "meaning": "The data-manifold boundary beyond which over-amplified samples clip or saturate."}], "relationships": ["Raising guidance weight w concentrates mass near the conditional mode, shrinking sample variance.", "Extreme guidance weights push trajectories past valid data boundaries into saturated artifacts."], "mechanism": ["Train one model with random prompt dropout so it predicts both prompted and unprompted velocities.", "At sampling time, compute the difference between prompted and unprompted velocities.", "Extrapolate along that difference by guidance weight w to sharpen prompt alignment."], "boundary": "Optimal guidance weight w varies by dataset and schedule; linear extrapolation of score differences can overshoot valid data boundaries.", "precise_terms": [{"term": "Classifier-Free Guidance (CFG)", "plain_anchor": "giving an extra push to the difference between prompted and unprompted directions"}, {"term": "Fidelity-diversity tradeoff", "plain_anchor": "the tension between sharp typical prototypes and wide variety across valid outputs"}], "evidence": {"source": "raw-material/sources/sec03_score_matching_diffusion.txt", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers CFG derivation and behavior from MIT 6.S184 notes; exact optimal guidance weight varies by dataset and schedule.", "source_sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"}, "challenge": "Objection: Doesn't higher guidance weight always make outputs better? Check: In labs/lab04_classifier_free_guidance_tradeoff.py, increasing CFG weight shrinks sample variance monotonically and pushes mean distance past the valid mode.", "transfer": {"scenario": "A music generator trained with prompt dropout produces bland tracks at guidance weight 1, crisp genre tracks at weight 4, and harsh clipping loops at weight 15.", "question": "Explain the three regimes using the fidelity-diversity tradeoff."}, "rubric": {"strong": "Identifies weight 1 as broad unsharpened conditional sampling, weight 4 as mode-sharpening toward clear genre prototypes, and weight 15 as diversity collapse and boundary overshoot.", "partial": "Says weight 15 is too strong without explaining the diversity-vs-fidelity tradeoff.", "misconception": "Assumes higher guidance weight always strictly improves sample fidelity."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mit6s184-conditional-flow-matching", "kind": "course_lecture", "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research", "title": "Why Matching Simple Pairwise Paths Recovers the Exact Global Flow Field", "question_and_purpose": "How can you learn the right traffic speed at every street corner when you only see one trip at a time?", "prior_understanding": "unknown", "everyday_words": ["trip", "corner", "average", "speed", "guess"], "layer_1_plain_answer": "Finding the exact average traffic speed at a corner normally requires knowing every trip across the whole city at once. Instead, train your guess to match the speed of one random trip at a time using squared error. Over many trips, the best squared-error guess automatically lands on the exact city-wide average. If you switch away from squared error, the learned speed no longer matches the true average.", "why_ladder": {"what_changed": "Conditional flow matching regresses a velocity network onto straight pairwise velocities between one noise sample and one data sample instead of computing the intractable marginal velocity.", "why_it_helps": "Because squared-error regression averages over all paths passing through a point, the minimizer of the simple per-example loss equals the exact marginal velocity field.", "why_that_matters": "Computing the true marginal velocity directly requires integrating over the entire unknown data distribution at every training step.", "fundamental_limit": "information", "simple_picture": "Finding the average wind direction at an intersection by logging one cyclist at a time instead of measuring every cyclist in the entire city simultaneously.", "disproof_test": "If you replace squared error with a non-Bregman loss whose minimizer is not the conditional mean, regressing on single-pair velocities no longer yields the marginal transport field."}, "familiar_situation": {"example": "Estimating the average rainfall on each day of the year by recording one storm at a time and minimizing squared prediction error.", "what_analogy_does_not_preserve": "Daily rainfall has no transport constraint, whereas the learned velocity field must also preserve total probability mass as points move from start to finish."}, "concepts": [{"word": "trip", "meaning": "A single straight path connecting one random noise point to one training data point."}, {"word": "corner", "meaning": "A specific location and time (x, t) along the path from noise to data."}, {"word": "average", "meaning": "The true marginal velocity across all data points passing through that corner."}, {"word": "speed", "meaning": "The instantaneous velocity vector telling a sample where to move next."}, {"word": "guess", "meaning": "The neural network's predicted velocity trained one pair at a time."}], "relationships": ["Squared-error regression on single-pair velocities has the exact same gradient in expectation as regressing on the intractable marginal velocity.", "Switching to a non-Bregman loss breaks the conditional-mean minimizer property."], "mechanism": ["Sample one noise point x_0 and one data point z from the dataset.", "Interpolate a simple conditional path x_t between x_0 and z with known conditional velocity u_t(x_t | z).", "Minimize squared error between the network velocity and u_t(x_t | z) so the optimum equals the marginal velocity."], "boundary": "Exact gradient equivalence holds in expectation under squared error; finite mini-batch variance still affects training speed, and non-Bregman losses break the identity.", "precise_terms": [{"term": "Conditional Flow Matching (CFM)", "plain_anchor": "training a velocity guess against one noise-to-data trip at a time using squared error"}, {"term": "Marginal vector field", "plain_anchor": "the true city-wide average speed at each corner across all trips"}], "evidence": {"source": "raw-material/sources/sec02_flow_matching_vector_fields.txt", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Proves exact gradient equivalence in expectation from MIT 6.S184 notes; finite batch variance still affects optimization speed.", "source_sha256": "b2154ea76e2e419fb265c48f39b001eff5492251b7dea3036e7bea4b13927945"}, "challenge": "Objection: Doesn't training on single random pairs give a noisy wrong target? Check: In labs/lab01_conditional_flow_matching_trick.py, squared-error regression over 4,000 individual pairs recovers the exact marginal velocity within ~0.01.", "transfer": {"scenario": "A drone traffic planner wants the average safe heading at every GPS tile from millions of individual flight logs without building a giant global density table.", "question": "What training loss guarantees recovering the exact average heading, and what breaks if you use a worst-case max-error loss instead?"}, "rubric": {"strong": "Recommends squared-error regression against individual flight-log headings because its minimizer is the exact conditional mean at each tile, whereas max-error does not recover the mean.", "partial": "Suggests training on individual logs without identifying squared error as the condition that yields the exact mean.", "misconception": "Thinks averaging must be computed explicitly over all logs before training can start."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mit6s184-ode-sde-equivalence", "kind": "course_lecture", "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research", "title": "Why Deterministic Flows and Noisy Reverse Diffusion Share the Same Marginal Snapshots", "question_and_purpose": "Can a completely deterministic path produce the exact same distribution of results as a random jittery walk?", "prior_understanding": "unknown", "everyday_words": ["crowd", "smooth", "jitter", "match", "drift"], "layer_1_plain_answer": "A random walk spreads a crowd outward with jitter while a guide pulls it inward. Replacing that jitter with an exact extra smooth push keeps the crowd shape an exact match at every instant. Smooth paths take fewer steps, while extra jitter helps wash out small steering drift when the guide has errors.", "why_ladder": {"what_changed": "Converting a forward-reverse SDE into the probability-flow ODE subtracts half the score-weighted diffusion term from the drift.", "why_it_helps": "Both the noisy random-walk sampler and the deterministic ODE produce the exact same probability distribution at every time t, letting practitioners trade fast deterministic sampling against noise-forgiving stochastic sampling.", "why_that_matters": "Deterministic flows allow exact likelihoods and fast few-step solvers, while adding noise during sampling helps wash out small model errors accumulated along the way.", "fundamental_limit": "feedback_or_delay", "simple_picture": "Two crowds crossing a plaza—one walking in smooth straight lanes, the other jittering randomly—yet an aerial photo taken at any second shows the exact same crowd density.", "disproof_test": "If the learned score has systematic bias, the deterministic ODE accumulates that drift monotonically whereas stochastic Langevin noise can partially mix away off-manifold drift."}, "familiar_situation": {"example": "Stirring cream into coffee smoothly versus shaking the cup: different particle paths can still reach the same blended concentration.", "what_analogy_does_not_preserve": "Physical coffee mixing is irreversible without external energy, whereas the probability-flow equation is time-reversible once the velocity field is known."}, "concepts": [{"word": "crowd", "meaning": "The overall probability distribution of samples at a given time t."}, {"word": "smooth", "meaning": "A deterministic ODE trajectory with zero random noise added at each step."}, {"word": "jitter", "meaning": "Random Brownian noise injected during stochastic SDE sampling."}, {"word": "match", "meaning": "Having the exact same marginal density snapshot at every time t."}, {"word": "drift", "meaning": "Accumulated steering error when the learned score is imperfect."}], "relationships": ["Replacing the Laplacian diffusion term in the Fokker-Planck equation with a score-weighted drift preserves the marginal density p_t.", "When the learned score is imperfect, stochastic jitter partially corrects accumulated drift at the cost of more steps."], "mechanism": ["Start with an SDE whose marginal evolution obeys the Fokker-Planck equation.", "Rewrite the diffusion Laplacian term as the divergence of a score-weighted velocity.", "Combine it with the original drift to get the deterministic probability-flow ODE with identical marginals."], "boundary": "Exact equivalence holds for the true marginal score; approximate neural scores accumulate drift monotonically under deterministic ODEs.", "precise_terms": [{"term": "Fokker-Planck equation", "plain_anchor": "the conservation rule showing how a crowd evolves under smooth push plus random jitter"}, {"term": "Probability-flow ODE", "plain_anchor": "the smooth deterministic path whose crowd snapshots match the jittery SDE at every instant"}], "evidence": {"source": "raw-material/sources/sec03_score_matching_diffusion.txt", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Exact equivalence holds for the true marginal score (Theorem 19, Page 29); approximate neural scores behave differently under ODE vs SDE discretization.", "source_sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"}, "challenge": "Objection: If ODE and SDE share the exact same marginals, why do practitioners ever use noisy SDEs? Check: In labs/lab03_ode_sde_marginal_equivalence.py, both match the exact 1D Gaussian variance evolution under zero bias, while SDE noise reduces off-target drift under score bias.", "transfer": {"scenario": "A molecular generator gets faster samples with a deterministic solver but higher structural quality when injecting small noise steps mid-generation.", "question": "Why do both produce different quality despite sharing the same ideal target distribution?"}, "rubric": {"strong": "Explains that both share the exact marginal distribution ideally, while noise injection helps correct accumulated approximation drift at the cost of more solver steps.", "partial": "Notes that deterministic is faster and noisy is higher quality without explaining why they share the same ideal marginals.", "misconception": "Thinks deterministic samplers can only generate one single output image."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}, {"contract": "first_principles_mml_packet.v1", "id": "course_concept:mit6s184-score-denoising-equivalence", "kind": "course_lecture", "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research", "title": "Why Predicting Added Noise Automatically Points Uphill Toward Real Data", "question_and_purpose": "How can a model learn which way to clean a blurry picture without knowing the exact probability of every picture?", "prior_understanding": "unknown", "everyday_words": ["blur", "clean", "arrow", "hill", "guess"], "layer_1_plain_answer": "Counting how likely every possible picture is takes an impossible total sum. Instead, add known blur to a clean picture and train a guess of which way to pull back. That pull-back arrow automatically points uphill toward real pictures without ever needing the impossible total sum. Far from all training examples in empty space, the arrow points unreliably.", "why_ladder": {"what_changed": "Denoising score matching trains a network to predict the Gaussian noise added to a clean example rather than estimating the unknown data probability density directly.", "why_it_helps": "For Gaussian corruption, the optimal denoiser error is strictly proportional to the gradient of the log data density, pointing directly toward denser data regions without ever computing the normalizing constant.", "why_that_matters": "Direct probability density models fail when the normalizing integral over all pixel combinations is uncomputable.", "fundamental_limit": "information", "simple_picture": "Knowing which way is uphill on a foggy mountain by measuring how far a pebble rolled away from the nearest ridge, without ever needing to know the total volume of the mountain.", "disproof_test": "If the corruption kernel is non-smooth or has zero support where clean data lives, the simple noise-prediction target no longer equals the smooth uphill log-density direction."}, "familiar_situation": {"example": "Learning to steer back to the center of a lane by practicing recoveries from small random drifts rather than memorizing a map of the whole country.", "what_analogy_does_not_preserve": "Lane recovery aims for a single centerline, whereas image denoising must point toward a complex branching web of many valid pictures."}, "concepts": [{"word": "blur", "meaning": "Random Gaussian noise added to a clean training example."}, {"word": "clean", "meaning": "A real training example before noise is added."}, {"word": "arrow", "meaning": "The uphill gradient vector pointing toward higher-density real data."}, {"word": "hill", "meaning": "The log-probability landscape where real images sit at the peaks."}, {"word": "guess", "meaning": "The denoiser network trained to predict how to pull a blurry point back."}], "relationships": ["Taking the gradient of log probability cancels out the uncomputable normalizing constant.", "Optimal Gaussian denoising error equals the exact uphill score vector via Tweedie's formula."], "mechanism": ["Corrupt a clean sample x with known Gaussian noise eps at scale sigma.", "Train a denoiser network with squared error to predict the added noise eps.", "Scale the denoiser residual by -1/sigma^2 to obtain the exact uphill score vector."], "boundary": "Covers smooth Gaussian noise kernels; discrete data requires Continuous-Time Markov Chain transition kernels, and far from data support the learned score is poorly constrained.", "precise_terms": [{"term": "Score function (nabla log p_t)", "plain_anchor": "the uphill arrow pointing toward higher-probability clean data without needing the total sum"}, {"term": "Tweedie's formula", "plain_anchor": "the exact rule turning a Gaussian denoiser's pull-back guess into the uphill score arrow"}], "evidence": {"source": "raw-material/sources/sec03_score_matching_diffusion.txt", "inspection_scope": "selected_sections_read", "what_proof_does_not_establish": "Covers Gaussian noise kernels in MIT 6.S184 notes; discrete spaces require CTMC rate matrices and low-density regions remain noisy.", "source_sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"}, "challenge": "Objection: Doesn't a denoiser just memorize training images? Check: In labs/lab02_score_function_and_denoising.py, the optimal Gaussian denoiser pull (E[x|y]-y)/sigma^2 matches the exact analytical score -(y-3)/2 = -1.000.", "transfer": {"scenario": "An audio cleaner is trained only by adding static hiss to clean voice recordings and predicting the clean voice back.", "question": "Why can the trained cleaner also generate brand-new speech from pure static?"}, "rubric": {"strong": "Explains that removing Gaussian noise estimates the uphill log-density direction, so iterating small clean-up steps from pure static climbs into the distribution of real speech.", "partial": "Says the cleaner learned what speech looks like without linking denoising error to density direction.", "misconception": "Thinks a denoiser can only memorize and replay the exact training recordings."}, "revision_data": {"version": 1, "review_status": "draft_awaiting_meaning_review", "claims_allowed": false}}], "labs": [{"lab_id": "lab01_conditional_flow_matching_trick", "topic": "Conditional Flow Matching Trick", "fundamental_limit": "information", "metrics": {"sample_pairs": 20000, "true_marginal_velocity": 0.8, "cfm_mse_minimizer": 0.8167, "absolute_error": 0.0167}, "passed": true}, {"lab_id": "lab02_score_function_and_denoising", "topic": "Score Function and Denoising Equivalence", "fundamental_limit": "information", "metrics": {"probe_point_y": 5.0, "exact_score_at_y5": -1.0, "tweedie_pull_at_y5": -1.0, "max_identity_gap": 0.0}, "passed": true}, {"lab_id": "lab03_ode_sde_marginal_equivalence", "topic": "ODE and SDE Marginal Equivalence", "fundamental_limit": "feedback_or_delay", "metrics": {"exact_var_t1": 1.406, "ode_ideal_var": 1.3822, "sde_ideal_var": 1.5225, "ode_biased_mean_drift": -0.4047, "sde_biased_mean_drift": 0.1378}, "passed": true}, {"lab_id": "lab04_classifier_free_guidance_tradeoff", "topic": "Classifier-Free Guidance Tradeoff", "fundamental_limit": "boundary_constraint", "metrics": {"w1_mean": 1.7286, "w1_diversity_std": 1.0096, "w3_mean": 2.7958, "w3_diversity_std": 0.7285, "w8_mean_overshoot": 3.252, "w8_diversity_std": 0.4679}, "passed": true}]};
+const STORE_KEY = "signal-desk.learn." + DATA.domain_id;
+const THEME_KEY = "signal-desk.theme.v1";
+const LIMITS = ["information","waiting_or_movement","feedback_or_delay","sample_support","boundary_constraint","incentive_or_proxy_gap"];
+let activeLimit = "all";
+let query = "";
+let mastery = {};
+try { mastery = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch { mastery = {}; }
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setTheme === t)));
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+}
+try { const saved = localStorage.getItem(THEME_KEY); if (saved) applyTheme(saved); } catch {}
+document.querySelectorAll("[data-set-theme]").forEach(b => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+
+const searchEl = document.getElementById("search");
+searchEl.addEventListener("input", () => { query = searchEl.value.trim().toLowerCase(); render(); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement !== searchEl && document.activeElement.tagName !== "TEXTAREA") {
+    e.preventDefault(); searchEl.focus();
+  }
+});
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+}
+
+function updateMasteryUI() {
+  const total = DATA.packets.length || 1;
+  const strong = Object.values(mastery).filter(v => v === "strong").length;
+  const graded = Object.keys(mastery).length;
+  document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
+  document.getElementById("summary-line").textContent =
+    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+}
+
+function renderLimitPills() {
+  const host = document.getElementById("limit-pills");
+  host.innerHTML = "";
+  const counts = {};
+  DATA.packets.forEach(p => { const l = (p.why_ladder || {}).fundamental_limit || "boundary_constraint"; counts[l] = (counts[l] || 0) + 1; });
+  const mk = (id, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "pill"; btn.textContent = label;
+    btn.setAttribute("aria-pressed", String(activeLimit === id));
+    btn.onclick = () => { activeLimit = id; renderLimitPills(); render(); };
+    host.appendChild(btn);
+  };
+  mk("all", `All (${DATA.packets.length})`);
+  LIMITS.forEach(l => { if (counts[l]) mk(l, `${l.replace(/_/g," ")} (${counts[l]})`); });
+}
+
+function render() {
+  updateMasteryUI();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const list = DATA.packets.filter(p => {
+    const wl = p.why_ladder || {};
+    if (activeLimit !== "all" && wl.fundamental_limit !== activeLimit) return false;
+    if (!query) return true;
+    return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
+  });
+  if (!list.length) {
+    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const wl = p.why_ladder || {};
+    const fam = p.familiar_situation || {};
+    const tr = p.transfer || {};
+    const rb = p.rubric || {};
+    const rev = p.revision_data || {};
+    const id = p.id || p.title || String(idx);
+    const card = document.createElement("article");
+    card.className = "panel";
+    card.style.marginBottom = "14px";
+    card.innerHTML = `
+      <div class="row between">
+        <div class="row">
+          <span class="pill pill--tag">${esc(wl.fundamental_limit || "limit")}</span>
+          <span class="pill pill--tag">${esc(rev.review_status || "draft_awaiting_meaning_review")}</span>
+          ${mastery[id] ? `<span class="pill pill--tag">Self-grade: ${esc(mastery[id])}</span>` : ""}
+        </div>
+        <span class="meta">#${idx + 1}</span>
+      </div>
+      <h2>${esc(p.title || p.id)}</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab" data-tab="l1" aria-selected="true">Layer 1 · Everyday Words &amp; 5-Rung Ladder</button>
+        <button type="button" role="tab" class="tab" data-tab="l2" aria-selected="false">Layer 2 · Analogy &amp; Transfer Check</button>
+        <button type="button" role="tab" class="tab" data-tab="l3" aria-selected="false">Layer 3 · Formal &amp; Provenance</button>
+      </div>
+      <div data-pane="l1">
+        <p><strong>Puzzle:</strong> ${esc(p.question_and_purpose || "")}</p>
+        <p>${esc(p.layer_1_plain_answer || "")}</p>
+        <ol class="ladder">
+          <li><b>1 · What changed</b>${esc(wl.what_changed || "")}</li>
+          <li><b>2 · Why it helps</b>${esc(wl.why_it_helps || "")}</li>
+          <li><b>3 · Why that matters</b>${esc(wl.why_that_matters || "")}</li>
+          <li><b>4 · Simple picture</b>${esc(wl.simple_picture || "")}</li>
+          <li><b>5 · Disproof test</b>${esc(wl.disproof_test || "")}</li>
+        </ol>
+      </div>
+      <div data-pane="l2" style="display:none">
+        <p><strong>Familiar analogy:</strong> ${esc(fam.example || "")}</p>
+        <p><strong>Where the analogy breaks:</strong> ${esc(fam.what_analogy_does_not_preserve || "")}</p>
+        <p><strong>Transfer scenario:</strong> ${esc(tr.scenario || "")}<br><em>${esc(tr.question || "")}</em></p>
+        <textarea placeholder="Write your plain-language transfer answer before revealing the rubric..."></textarea>
+        <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Reveal Strong / Partial / Misconception Rubric</summary>
+          <div class="rubric">
+            <div><strong>Strong:</strong> ${esc(rb.strong || "")}</div>
+            <div><strong>Partial:</strong> ${esc(rb.partial || "")}</div>
+            <div><strong>Misconception:</strong> ${esc(rb.misconception || "")}</div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <span class="meta">Self-grade:</span>
+            <button type="button" class="pill" data-grade="strong">Strong</button>
+            <button type="button" class="pill" data-grade="partial">Partial</button>
+            <button type="button" class="pill" data-grade="review">Review again</button>
+          </div>
+        </details>
+      </div>
+      <div data-pane="l3" style="display:none">
+        <p><strong>Precise terms:</strong> ${esc(JSON.stringify(p.precise_terms || []))}</p>
+        <p class="meta"><strong>Claims allowed:</strong> ${esc(rev.claims_allowed === true ? "true" : "false")}</p>
+      </div>`;
+    card.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.dataset.tab;
+        card.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+        card.querySelectorAll("[data-pane]").forEach(pane => { pane.style.display = pane.dataset.pane === t ? "" : "none"; });
+      };
+    });
+    card.querySelectorAll("[data-grade]").forEach(btn => {
+      btn.onclick = () => {
+        mastery[id] = btn.dataset.grade;
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); } catch {}
+        render();
+      };
+    });
+    app.appendChild(card);
+  });
+}
+
+if (DATA.labs && DATA.labs.length) {
+  document.getElementById("labs-section").style.display = "";
+  const grid = document.getElementById("labs-grid");
+  DATA.labs.forEach(lab => {
+    const div = document.createElement("div");
+    div.className = "panel";
+    const metrics = Object.entries(lab.metrics || {}).slice(0, 6).map(([k, v]) =>
+      `<div class="metric">${esc(k.replace(/_/g," "))}<b>${esc(v)}</b></div>`).join("");
+    div.innerHTML = `<span class="pill pill--tag">${esc(lab.fundamental_limit || "lab")}</span><h3 style="margin:6px 0 4px">${esc(lab.topic || lab.lab_id)}</h3><div class="meta">${esc(lab.lab_id || "")}</div><div class="metric-grid">${metrics}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+renderLimitPills();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mit6s184-score-denoising-equivalence",
+  "kind": "course_lecture",
+  "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research",
+  "title": "Why Predicting Added Noise Automatically Points Uphill Toward Real Data",
+  "question_and_purpose": "How can a model learn which way to clean a blurry picture without knowing the exact probability of every picture?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "blur",
+    "clean",
+    "arrow",
+    "hill",
+    "guess"
+  ],
+  "layer_1_plain_answer": "Counting how likely every possible picture is takes an impossible total sum. Instead, add known blur to a clean picture and train a guess of which way to pull back. That pull-back arrow automatically points uphill toward real pictures without ever needing the impossible total sum. Far from all training examples in empty space, the arrow points unreliably.",
+  "why_ladder": {
+    "what_changed": "Denoising score matching trains a network to predict the Gaussian noise added to a clean example rather than estimating the unknown data probability density directly.",
+    "why_it_helps": "For Gaussian corruption, the optimal denoiser error is strictly proportional to the gradient of the log data density, pointing directly toward denser data regions without ever computing the normalizing constant.",
+    "why_that_matters": "Direct probability density models fail when the normalizing integral over all pixel combinations is uncomputable.",
+    "fundamental_limit": "information",
+    "simple_picture": "Knowing which way is uphill on a foggy mountain by measuring how far a pebble rolled away from the nearest ridge, without ever needing to know the total volume of the mountain.",
+    "disproof_test": "If the corruption kernel is non-smooth or has zero support where clean data lives, the simple noise-prediction target no longer equals the smooth uphill log-density direction."
+  },
+  "familiar_situation": {
+    "example": "Learning to steer back to the center of a lane by practicing recoveries from small random drifts rather than memorizing a map of the whole country.",
+    "what_analogy_does_not_preserve": "Lane recovery aims for a single centerline, whereas image denoising must point toward a complex branching web of many valid pictures."
+  },
+  "concepts": [
+    {
+      "word": "blur",
+      "meaning": "Random Gaussian noise added to a clean training example."
+    },
+    {
+      "word": "clean",
+      "meaning": "A real training example before noise is added."
+    },
+    {
+      "word": "arrow",
+      "meaning": "The uphill gradient vector pointing toward higher-density real data."
+    },
+    {
+      "word": "hill",
+      "meaning": "The log-probability landscape where real images sit at the peaks."
+    },
+    {
+      "word": "guess",
+      "meaning": "The denoiser network trained to predict how to pull a blurry point back."
+    }
+  ],
+  "relationships": [
+    "Taking the gradient of log probability cancels out the uncomputable normalizing constant.",
+    "Optimal Gaussian denoising error equals the exact uphill score vector via Tweedie's formula."
+  ],
+  "mechanism": [
+    "Corrupt a clean sample x with known Gaussian noise eps at scale sigma.",
+    "Train a denoiser network with squared error to predict the added noise eps.",
+    "Scale the denoiser residual by -1/sigma^2 to obtain the exact uphill score vector."
+  ],
+  "boundary": "Covers smooth Gaussian noise kernels; discrete data requires Continuous-Time Markov Chain transition kernels, and far from data support the learned score is poorly constrained.",
+  "precise_terms": [
+    {
+      "term": "Score function (nabla log p_t)",
+      "plain_anchor": "the uphill arrow pointing toward higher-probability clean data without needing the total sum"
+    },
+    {
+      "term": "Tweedie's formula",
+      "plain_anchor": "the exact rule turning a Gaussian denoiser's pull-back guess into the uphill score arrow"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/sec03_score_matching_diffusion.txt",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers Gaussian noise kernels in MIT 6.S184 notes; discrete spaces require CTMC rate matrices and low-density regions remain noisy.",
+    "source_sha256": "b42f23eb91490096c4df45ec17371cfd0d34b00faa8f252709a563104fd7b4f4"
+  },
+  "challenge": "Objection: Doesn't a denoiser just memorize training images? Check: In labs/lab02_score_function_and_denoising.py, the optimal Gaussian denoiser pull (E[x|y]-y)/sigma^2 matches the exact analytical score -(y-3)/2 = -1.000.",
+  "transfer": {
+    "scenario": "An audio cleaner is trained only by adding static hiss to clean voice recordings and predicting the clean voice back.",
+    "question": "Why can the trained cleaner also generate brand-new speech from pure static?"
+  },
+  "rubric": {
+    "strong": "Explains that removing Gaussian noise estimates the uphill log-density direction, so iterating small clean-up steps from pure static climbs into the distribution of real speech.",
+    "partial": "Says the cleaner learned what speech looks like without linking denoising error to density direction.",
+    "misconception": "Thinks a denoiser can only memorize and replay the exact training recordings."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
