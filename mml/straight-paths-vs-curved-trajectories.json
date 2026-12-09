@@ -1,0 +1,92 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "course_concept:mit6s184-straight-paths-sampling-steps",
+  "kind": "course_lecture",
+  "domain_id": "mit-6s184-flow-matching-diffusion-concepts-research",
+  "title": "Why Straighter Transport Paths Need Far Fewer Sampling Steps",
+  "question_and_purpose": "Why can one generator draw a sharp image in 10 steps while another needs 100 steps?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "road",
+    "bend",
+    "step",
+    "straight",
+    "drift"
+  ],
+  "layer_1_plain_answer": "Every step moves forward in the direction your compass points right now. On a road full of sharp bends, taking a big step makes you drift off the track, so you must take many tiny steps. Designing a straight road keeps direction nearly constant so a few big steps land right on target.",
+  "why_ladder": {
+    "what_changed": "Linear interpolation (optimal-transport conditional paths) replaces curved variance-preserving noise schedules with nearly straight constant-velocity trajectories.",
+    "why_it_helps": "When velocity changes very little along a trajectory, coarse numerical solver steps stay close to the true path instead of drifting off at tight bends.",
+    "why_that_matters": "Every extra numerical integration step requires a full neural network forward pass, so curved paths force high inference latency.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Driving down a straight highway lets you glance at the wheel every few seconds, whereas a switchback mountain road forces tiny slow turns every meter.",
+    "disproof_test": "If two marginal paths cross at the same time and place, their averaged velocity still bends at the crossing, so a single coarse Euler step still incurs discretization error."
+  },
+  "familiar_situation": {
+    "example": "Sailing straight across a calm bay with one compass bearing versus tacking back and forth through a winding river.",
+    "what_analogy_does_not_preserve": "A river's bends are fixed by terrain, whereas generative transport paths can be redesigned during training by changing how noise and data are paired."
+  },
+  "concepts": [
+    {
+      "word": "road",
+      "meaning": "The continuous transport trajectory connecting initial noise to a clean data sample."
+    },
+    {
+      "word": "bend",
+      "meaning": "Path curvature where the velocity direction changes rapidly over time."
+    },
+    {
+      "word": "step",
+      "meaning": "One discrete numerical solver update requiring a neural network forward pass."
+    },
+    {
+      "word": "straight",
+      "meaning": "A nearly constant-velocity path with minimal second derivative."
+    },
+    {
+      "word": "drift",
+      "meaning": "Discretization error accumulated when a straight step overshoots a curved trajectory."
+    }
+  ],
+  "relationships": [
+    "Lower path curvature shrinks Euler discretization drift per step, allowing larger step sizes.",
+    "Where marginal paths cross, averaged velocity bends and forces smaller steps even when conditional paths are linear."
+  ],
+  "mechanism": [
+    "Parameterize the vector field u_t(x) along an interpolation between noise X_0 and data X_1.",
+    "Choose linear optimal-transport paths so conditional velocity remains constant across time t.",
+    "Integrate the ODE with Euler or Heun steps; low curvature keeps coarse steps accurate."
+  ],
+  "boundary": "Covers deterministic ODE step-size tradeoffs; stochastic SDE samplers add diffusion noise-correction tradeoffs and crossing marginal paths still bend.",
+  "precise_terms": [
+    {
+      "term": "Euler discretization error",
+      "plain_anchor": "the drift accumulated when following a straight tangent step along a curved road"
+    },
+    {
+      "term": "Optimal-transport conditional path",
+      "plain_anchor": "linear interpolation x_t = (1 - t) x_0 + t x_1 that minimizes path bend"
+    }
+  ],
+  "evidence": {
+    "source": "raw-material/sources/sec01_ode_sde_foundations.txt",
+    "inspection_scope": "selected_sections_read",
+    "what_proof_does_not_establish": "Covers deterministic ODE simulation and Euler/Heun methods from MIT 6.S184 notes; does not cover SDE score-correction schedules.",
+    "source_sha256": "c0450335d8de37e2abc2ef5238f1195bd044e4e6386260c5795d151236ef2851"
+  },
+  "challenge": "Objection: Doesn't fewer steps always give the same answer if the endpoints are fixed? Check: In labs/lab06_straight_paths_vs_curved_trajectories.py, a straight path hits zero error at n=1 step while a curved path drifts badly until step count n crosses 50.",
+  "transfer": {
+    "scenario": "A physics simulator takes 1,000 tiny time steps per second when a spring oscillates wildly, while a smooth gliding block needs only 10 steps.",
+    "question": "Why does the oscillating spring force 100x more solver steps than the gliding block?"
+  },
+  "rubric": {
+    "strong": "Links step count to path curvature: low curvature keeps local velocity accurate over large steps, whereas rapid direction changes cause large Euler drift unless steps are tiny.",
+    "partial": "Says straight paths are easier to follow without connecting curvature to numerical step error.",
+    "misconception": "Thinks fewer steps always give identical accuracy regardless of trajectory bend."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

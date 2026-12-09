@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T16:18:19+00:00",
-  "labs_count": 4,
+  "generated_at": "2026-12-09T16:31:43+00:00",
+  "labs_count": 6,
   "all_passed": true,
   "labs": [
     {
@@ -52,6 +52,123 @@
         "w8_mean_overshoot": 3.252,
         "w8_diversity_std": 0.4679
       },
+      "passed": true
+    },
+    {
+      "lab_id": "lab05_latent_space_diffusion_compression",
+      "topic": "Latent-Space Diffusion Compression",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "pareto_knee_k": 4,
+        "knee_semantic_loss_mse": 0.0,
+        "knee_flops_ratio": 0.0625,
+        "crossover_k2_semantic_loss_mse": 0.4267,
+        "raw_pixel_k16_flops_ratio": 1.0
+      },
+      "sweep": [
+        {
+          "latent_dim_k": 1,
+          "semantic_loss_mse": 0.6953,
+          "total_distortion_mse": 0.1846,
+          "sampling_flops_ratio": 0.0039,
+          "latent_complexity": 0.0575,
+          "bottleneck_broken": true
+        },
+        {
+          "latent_dim_k": 2,
+          "semantic_loss_mse": 0.4267,
+          "total_distortion_mse": 0.1175,
+          "sampling_flops_ratio": 0.0156,
+          "latent_complexity": 0.2494,
+          "bottleneck_broken": true
+        },
+        {
+          "latent_dim_k": 4,
+          "semantic_loss_mse": 0.0,
+          "total_distortion_mse": 0.0108,
+          "sampling_flops_ratio": 0.0625,
+          "latent_complexity": 0.9255,
+          "bottleneck_broken": false
+        },
+        {
+          "latent_dim_k": 8,
+          "semantic_loss_mse": 0.0,
+          "total_distortion_mse": 0.0071,
+          "sampling_flops_ratio": 0.25,
+          "latent_complexity": 1.8808,
+          "bottleneck_broken": false
+        },
+        {
+          "latent_dim_k": 16,
+          "semantic_loss_mse": 0.0,
+          "total_distortion_mse": 0.0,
+          "sampling_flops_ratio": 1.0,
+          "latent_complexity": 3.8748,
+          "bottleneck_broken": false
+        }
+      ],
+      "passed": true
+    },
+    {
+      "lab_id": "lab06_straight_paths_vs_curved_trajectories",
+      "topic": "Straight Paths vs Curved Trajectories",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "straight_err_at_1_step": 0.0,
+        "curved_err_at_2_steps": 2.809926,
+        "curved_err_at_200_steps": 0.028099,
+        "curved_crossover_steps_below_0_05": 200
+      },
+      "sweep": [
+        {
+          "n_steps": 1,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 5.619852,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 2,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 2.809926,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 5,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 1.12397,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 10,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 0.561985,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 20,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 0.280993,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 50,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 0.112397,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 100,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 0.056199,
+          "curved_exceeds_0_05": true
+        },
+        {
+          "n_steps": 200,
+          "straight_endpoint_err": 0.0,
+          "curved_endpoint_err": 0.028099,
+          "curved_exceeds_0_05": false
+        }
+      ],
       "passed": true
     }
   ]
