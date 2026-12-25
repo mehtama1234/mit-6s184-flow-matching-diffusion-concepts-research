@@ -30,7 +30,7 @@ def sha256_file(p: Path) -> str:
 READER_CSS = """/* Local-only Signal Desk Reader layered on kit tokens */
 body {
   margin: 0;
-  font-family: var(--serif, "Source Serif 4", Georgia, serif);
+  font-family: var(--serif, 'Fraunces', Georgia, serif);
   background: var(--bg, #f7f3eb);
   color: var(--ink, #1f1a17);
   line-height: 1.65;
