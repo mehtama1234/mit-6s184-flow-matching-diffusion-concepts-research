@@ -1,6 +1,6 @@
 # Individual Pairwise Paths Recover the Exact Marginal Flow Without Summing Over All Data
 
-> **Repository:** `mit-6s184-flow-matching-diffusion-concepts-research`  
+> **Course:** MIT 6.S184 · Flow Matching & Diffusion Models (2026)  
 > **Topic Slug:** `conditional-flow-matching-trick`  
 > **review_status:** `draft_awaiting_meaning_review`  
 > **claims_allowed:** `false`  

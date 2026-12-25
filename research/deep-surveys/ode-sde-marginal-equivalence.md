@@ -1,6 +1,6 @@
 # Deterministic Flows Match Random-Noise Samplers at Every Time Step While Trading Speed for Error Correction
 
-> **Repository:** `mit-6s184-flow-matching-diffusion-concepts-research`  
+> **Course:** MIT 6.S184 · Flow Matching & Diffusion Models (2026)  
 > **Topic Slug:** `ode-sde-marginal-equivalence`  
 > **review_status:** `draft_awaiting_meaning_review`  
 > **claims_allowed:** `false`  

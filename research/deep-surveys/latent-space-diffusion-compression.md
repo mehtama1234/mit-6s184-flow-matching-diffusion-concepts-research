@@ -1,6 +1,6 @@
 # Latent Diffusion Cuts Multi-Step Sampling Compute Until Autoencoder Compression Drops Fine Detail
 
-> **Repository:** `mit-6s184-flow-matching-diffusion-concepts-research`  
+> **Course:** MIT 6.S184 · Flow Matching & Diffusion Models (2026)  
 > **Topic Slug:** `latent-space-diffusion-compression`  
 > **review_status:** `draft_awaiting_meaning_review`  
 > **claims_allowed:** `false`  

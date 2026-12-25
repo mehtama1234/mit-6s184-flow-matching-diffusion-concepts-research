@@ -1,8 +1,8 @@
 # Flow Matching and Diffusion Models Turn Unreachable Integrals Into Simple Pairwise Regression and Fast Straight-Line Transport
 
-> **Repository:** `mit-6s184-flow-matching-diffusion-concepts-research`  
+> **Course:** MIT 6.S184 · Flow Matching & Diffusion Models (2026)  
 > **review_status:** `draft_awaiting_meaning_review` · **claims_allowed:** `false`  
-> **Evidence Basis:** `research/deep-surveys/*.md` (6 surveys) · `labs/lab01_*.py`–`lab06_*.py` (`data/exports/lab-verification-results.json`, 6/6 PASS)  
+> **Evidence Basis:** `research/deep-surveys/*.md` · `labs/lab01_*.py`–`lab06_*.py` (`data/exports/lab-verification-results.json`)  
 
 ---
 

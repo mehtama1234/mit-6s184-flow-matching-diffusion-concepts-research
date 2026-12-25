@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>mit-6s184-flow-matching-diffusion-concepts-research — Signal-Desk Active Learning Workbench</title>
+<title>Flow Matching &amp; Diffusion Models — How Straight Paths Turn Noise Into Data</title>
 <style>
   :root {
     --page: #faf7f2; --paper: #fbf8f2; --sand: #f2ece3; --ink: #1f1916; --muted: #655952;
@@ -75,7 +75,7 @@
 </head>
 <body>
 <header class="topbar">
-  <div class="brand">mit-6s184-flow-matching-diffusion-concepts-research<small>Signal-Desk OS · First-Principles Active Learning Workbench</small></div>
+  <div class="brand">MIT 6.S184 · Flow Matching &amp; Diffusion<small>Plain-Language &amp; First-Principles Study Guide</small></div>
   <div class="themes" role="group" aria-label="Color theme">
     <button type="button" data-set-theme="research-dark" aria-pressed="true">Dark</button>
     <button type="button" data-set-theme="research" aria-pressed="false">Paper</button>
@@ -84,9 +84,9 @@
 </header>
 <main class="wrap">
   <section class="panel panel--accent">
-    <p class="eyebrow">Generated 2026-12-09 · Recall-first MML &amp; 5-Rung Why-Ladder</p>
-    <h1>mit-6s184-flow-matching-diffusion-concepts-research — Active Learning Workbench</h1>
-    <div class="meta" id="summary-line">6 validated MML packets · 6 Zero-GPU labs · Press / to search</div>
+    <p class="eyebrow">Plain Words First · 5-Rung Why-Ladder</p>
+    <h1>Flow Matching &amp; Diffusion Models — How Straight Paths Turn Noise Into Data</h1>
+    <div class="meta" id="summary-line">Explore core ideas, everyday answers, and interactive math checks · Press / to search</div>
     <div class="bar" aria-label="Local mastery progress"><span id="mastery-bar" style="width:0%"></span></div>
   </section>
   <section class="panel">
@@ -97,8 +97,8 @@
   </section>
   <div id="app"></div>
   <section class="panel" id="labs-section" style="display:none">
-    <p class="eyebrow">Deterministic Zero-GPU verification labs</p>
-    <h2>Verified Simulation Results</h2>
+    <p class="eyebrow">Interactive math models</p>
+    <h2>Checked Simulation Results</h2>
     <div class="labs-grid" id="labs-grid"></div>
   </section>
 </main>
@@ -138,7 +138,7 @@ function updateMasteryUI() {
   const graded = Object.keys(mastery).length;
   document.getElementById("mastery-bar").style.width = Math.round((strong / total) * 100) + "%";
   document.getElementById("summary-line").textContent =
-    `${DATA.packets.length} validated MML packets · ${DATA.labs.length} Zero-GPU labs · ${strong} strong / ${graded} self-graded`;
+    `${strong} of ${total} core ideas mastered · ${graded} self-graded`;
 }
 
 function renderLimitPills() {
@@ -168,7 +168,7 @@ function render() {
     return [p.title, p.question_and_purpose, p.layer_1_plain_answer, wl.what_changed].join(" ").toLowerCase().includes(query);
   });
   if (!list.length) {
-    app.innerHTML = '<div class="panel">No matching validated MML packets.</div>';
+    app.innerHTML = '<div class="panel">No matching ideas found.</div>';
     return;
   }
   list.forEach((p, idx) => {

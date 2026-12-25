@@ -1,6 +1,6 @@
 # Straight Transport Paths Cut Solver Steps by Keeping Velocity Nearly Constant Along the Trajectory
 
-> **Repository:** `mit-6s184-flow-matching-diffusion-concepts-research`  
+> **Course:** MIT 6.S184 · Flow Matching & Diffusion Models (2026)  
 > **Topic Slug:** `straight-paths-vs-curved-trajectories`  
 > **review_status:** `draft_awaiting_meaning_review`  
 > **claims_allowed:** `false`  

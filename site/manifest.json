@@ -1,14 +1,23 @@
 {
   "files": {
-    "earlier-index.html": "b4a9158101216f0876564c3795eafbae5e00997a3184a8e522a18fe94055c8c9",
-    "earlier-sources.html": "21a64677896ad277c1051ac68298e2b11f193e8d6da46d13c35655bc5d92a82f",
-    "experiments.html": "541ed0f282c501c579f83be6d84e9682b7f04aeb2c984aa964a069090cfb356b",
-    "packet-classifier-free-guidance-tradeoff.html": "4fe37f095e18e1d81917c7a1dc5aa69d8a754ed1d7415428ad9e63a44f022698",
-    "packet-conditional-flow-matching-trick.html": "76c58d87506d90101c759ddc42fd84100832d9e577b2b9e835c8a529541e9606",
-    "packet-latent-space-diffusion-compression.html": "a6afeddb9b16cc7983670ed12fe33ce7cb264fe8db059255e7801d7479defd60",
-    "packet-ode-sde-marginal-equivalence.html": "b823ad57f42c825829229b61cec4df2ffb7ead3c3646349dd5202c553e41efe1",
-    "packet-score-function-and-denoising.html": "f2355c17ca99cb0613c6eb22070a9d0df36b764fea7784e639f548e9e591906a",
-    "packet-straight-paths-vs-curved-trajectories.html": "ae0d8beffa555850eb7cf2844c1c7350a32de6239c6683db15a9da3d30ce7976",
-    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f"
+    "earlier-index.html": "fe0fc67cf10e7856c16452636c9ce5840808d4721fb3db448c77b9c3567dfa41",
+    "earlier-sources.html": "9a1a22f5bf71695e0377491f690726edcb8b19bd8ec411550c3a2bf733a957e0",
+    "experiments.html": "00d5848835b3a84171904bd46e5a57d125299822b1291314312fd1935ff0b1b9",
+    "index.html": "51c4362639d79358c4d2245f830ac12b3c86af72e4315b86a737e3fad615d08b",
+    "learn.html": "45cb415dc067b807bf046f8db730a0002999dac9fa58d256567ae80e5d3f9808",
+    "packet-classifier-free-guidance-tradeoff.html": "e3af75463671354098bd9fffc660667d350f48e30679c2732d267f2802388d45",
+    "packet-conditional-flow-matching-trick.html": "babbfb9c8bfea0e00fe65a66879e3687b937a36108a2fc06be6ec217ff6b0140",
+    "packet-latent-space-diffusion-compression.html": "fa335e46b6c3ee9b30783b9188dfede518e31cac9f572ceda15ccb513533d9e3",
+    "packet-ode-sde-marginal-equivalence.html": "4607afb0c0195e115ff20a3ce9745598b0686a6216f00e2aeca99ec7d883ae1c",
+    "packet-score-function-and-denoising.html": "7ce0a8a5e0f47681d957e608fbac21205e48d6d680ceaa82f5b076d912bbb47a",
+    "packet-straight-paths-vs-curved-trajectories.html": "c00862f1f1e6e101984e82907f191ced8e0b64dfb26f60d3e6612717eb548fde",
+    "reader.css": "3f40d7c2c4b764712fa5632226be1e21f577c71015bf8aa52daeb9c4cf7bbf1f",
+    "site.json": "4665605cc60d2df76cb9e097314f8a9bb4855a8a63a0f08bd5792b43eed99353",
+    "sources.html": "8f0aabcafbbef157d347b81e55dd1c55488a481c0182c85837526a5af42ed710",
+    "unit-1.html": "8c3313c142e24d363f2c47023bd596ca00211888e38c76e5718ae1bafd7197f5",
+    "unit-2.html": "42d1f3d0ccf9e9800fbc79f7523bd3338631e8e439f6bf4fe49972f912882f9d",
+    "unit-3.html": "597b28d786929da7a54baa9dafd34790ec49d7f4b1cc032511a01cf659bf9c99",
+    "unit-4.html": "61a4beb0dba44af147dcc62a22d0dfe9f3ff4728cbda7d18649189e61f788722",
+    "unit-5.html": "ee8b1c82f00a17cf5509575adc51647f913f5619372d2dedc7936533f5fb58f1"
   }
 }
