@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flow Matching and Diffusion Models — Conference Deck</title>
+<style>
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+
+  :root {
+    --bg: #f4ede1; --surface: #fbf8f2; --surface-alt: #ece4d5; --line: #dccfba;
+    --ink: #211a16; --muted: #54493f; --line-strong: #8f7d69; --espresso: #3a2e26;
+    --sand: #e3b98f; --accent: #9b4019; --rust: #9b4019; --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10); --teal-soft: rgba(143, 125, 105, 0.10);
+    --font-display: 'Fraunces', Georgia, serif; --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); height: 100%; }
+  .deck-chrome { position: fixed; top: 0; left: 0; right: 0; height: 52px; background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 40; gap: 12px; }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a { font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso); font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px; cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter { font: 600 12px/1 var(--font-mono); color: var(--espresso); padding: 0 6px; min-width: 68px; text-align: center; }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 12.5%; transition: width 180ms ease; }
+  .stage { padding: 68px 24px 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .slide { display: none; width: 100%; max-width: 1200px; min-height: 600px; background: var(--surface); border: 1.5px solid var(--line-strong); border-top: 5px solid var(--accent); border-radius: 12px; padding: 28px 34px 24px; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06); flex-direction: column; justify-content: space-between; gap: 16px; }
+  .slide.active { display: flex; }
+  .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .eyebrow { font: 700 11px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); margin: 0 0 5px; }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); }
+  .slide h2 { font-size: clamp(1.35rem, 2.1vw, 1.75rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill { font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--teal); background: var(--teal-soft); color: var(--espresso); white-space: nowrap; }
+  .limit-pill--copper { border-color: var(--rust); background: var(--accent-soft); color: var(--rust); }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card h3 { margin: 0 0 6px; font: 700 0.96rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 12px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.18rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.copper { color: var(--rust); }
+  .visual-box { background: var(--surface-alt); border: 1.5px solid var(--line-strong); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; }
+  .visual-box svg { width: 100%; height: auto; display: block; background: #fbf8f2; border: 1px solid var(--line); border-radius: 6px; }
+  .slide-foot { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; font: 500 11.5px/1.2 var(--font-mono); color: var(--muted); }
+  .overview-overlay { display: none; position: fixed; inset: 55px 0 0 0; background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto; }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card { background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 9px; padding: 12px 14px; cursor: pointer; text-align: left; }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--rust); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer { display: none; position: fixed; left: 20px; right: 20px; bottom: 14px; max-width: 1200px; margin: 0 auto; background: var(--espresso); color: var(--bg); border-radius: 10px; padding: 14px 18px; z-index: 45; }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header { display: flex; justify-content: space-between; align-items: center; font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px; }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) { .grid-2-eq { grid-template-columns: 1fr; } .slide { padding: 18px; min-height: auto; } }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide { display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69; min-height: 6.7in; max-width: none; margin: 0; break-inside: avoid; page-break-after: always; }
+    .slide:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Conference Deck &middot; MIT 6.S184 Flow Matching &amp; Diffusion</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="learn.html">Workbench</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-prev">&larr; Prev</button>
+    <span class="slide-counter" id="slide-counter">1 / 8</span>
+    <button type="button" class="btn" id="btn-next">Next &rarr;</button>
+    <button type="button" class="btn" id="btn-grid">Map (G)</button>
+    <button type="button" class="btn" id="btn-notes">Notes (N)</button>
+    <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage">
+  <section class="slide active" data-title="Noise-to-Data Generation Works Without Impossible Integrals" data-notes="Direct likelihood and marginal velocity integrals are unreachable in high dimensions.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">MIT 6.S184 &middot; Flow Matching &amp; Diffusion</p>
+        <h1>Flow Matching and Diffusion Models Replace <em>Intractable Integrals</em> With Pairwise Regression and Straight Transport</h1>
+        <p class="dek">Why can a generative model turn pure noise into sharp data in a few steps without ever computing the normalizing constant?</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">6 Verified Labs</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Four Fundamental Limits Resolved</h3>
+        <ul>
+          <li><code>information</code>: Conditional Flow Matching (<code>lab01</code>) &amp; Tweedie Denoising (<code>lab02</code>)</li>
+          <li><code>feedback_or_delay</code>: ODE vs. SDE bias mixing (<code>lab03</code>)</li>
+          <li><code>boundary_constraint</code>: Classifier-Free Guidance overshoot (<code>lab04</code>)</li>
+          <li><code>waiting_or_movement</code>: Latent compression (<code>lab05</code>) &amp; Straight paths (<code>lab06</code>)</li>
+        </ul>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D isometric straight vs curved transport">
+          <polygon points="250,35 455,130 250,225 45,130" fill="#ece4d5" stroke="#dccfba"/>
+          <polygon points="85,140 125,160 125,120 85,100" fill="#ebe3d6" stroke="#211a16" stroke-width="1.6"/>
+          <polygon points="125,160 155,145 155,105 125,120" fill="#ddd3c4" stroke="#211a16" stroke-width="1.6"/>
+          <polygon points="115,85 155,105 125,120 85,100" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6"/>
+          <polygon points="340,145 380,165 380,115 340,95" fill="#ebe3d6" stroke="#9b4019" stroke-width="1.8"/>
+          <polygon points="380,165 410,150 410,100 380,115" fill="#ddd3c4" stroke="#9b4019" stroke-width="1.8"/>
+          <polygon points="370,80 410,100 380,115 340,95" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8"/>
+          <line x1="155" y1="125" x2="340" y2="125" stroke="#3a2e26" stroke-width="3"/>
+          <path d="M155,125 Q247,55 340,125" fill="none" stroke="#9b4019" stroke-width="2.5" stroke-dasharray="5,4"/>
+          <text x="247" y="195" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a2e26" font-weight="700">Straight Transport: 1 Step</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Source: <code>docs/DECK.md</code></span><span>1 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="Learning Exact Marginal Flows From Single Pairs" data-notes="Lab 01: 20,000 pairs, true_marginal_velocity=0.8, CFM recovers 0.8167.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Conditional Flow Matching &middot; Lab 01</p>
+        <h2>Learning Exact Marginal Flows From Single Pairs</h2>
+        <p class="dek">Squared-error regression over straight pairwise paths <code>(x_0, z)</code> has the exact marginal velocity <code>u_t(x)</code> as its unique minimizer.</p>
+      </div>
+      <span class="limit-pill">information</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>20,000 Noise-to-Data Pairs</h3>
+        <div class="kpi-row">
+          <div class="kpi"><span>True Marginal Velocity</span><strong>0.8000</strong></div>
+          <div class="kpi"><span>CFM Minimizer</span><strong>0.8167</strong></div>
+          <div class="kpi"><span>Absolute Error</span><strong>0.0167</strong></div>
+        </div>
+        <p style="margin-top:12px;">Non-mean-seeking losses break the equivalence.</p>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CFM true vs recovered velocity">
+          <text x="30" y="55" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">True Marginal Velocity</text>
+          <rect x="30" y="65" width="320" height="24" rx="3" fill="#8f7d69"/><text x="358" y="82" font-family="JetBrains Mono, monospace" font-size="11" fill="#54493f">0.8000</text>
+          <text x="30" y="135" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">CFM MSE Minimizer (20,000 pairs)</text>
+          <rect x="30" y="145" width="327" height="24" rx="3" fill="#3a2e26"/><text x="365" y="162" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a2e26" font-weight="700">0.8167</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 01 &middot; Conditional Flow Matching</span><span>2 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="Denoising Cancels the Normalizing Constant" data-notes="Lab 02: At y=5.0, exact score (-1.0) equals Tweedie denoiser pull (-1.0), gap = 0.0.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Score &amp; Tweedie Identity &middot; Lab 02</p>
+        <h2>Denoising Cancels the Normalizing Constant</h2>
+        <p class="dek">Under Gaussian corruption, Tweedie's formula ties the optimal denoiser error directly to <code>nabla_x log p_t(x)</code>, canceling <code>Z</code>.</p>
+      </div>
+      <span class="limit-pill">information</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--teal">
+        <h3>Exact Identity at y = 5.0</h3>
+        <div class="kpi-row">
+          <div class="kpi"><span>Exact Score</span><strong>-1.0</strong></div>
+          <div class="kpi"><span>Tweedie Pull</span><strong>-1.0</strong></div>
+          <div class="kpi"><span>Max Identity Gap</span><strong>0.0</strong></div>
+        </div>
+        <p style="margin-top:12px;">For <code>x ~ N(3, 1)</code> plus unit Gaussian noise, the denoiser direction matches the log-density gradient with zero gap.</p>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Score vs Tweedie pull">
+          <line x1="60" y1="110" x2="440" y2="110" stroke="#211a16" stroke-width="1.5"/>
+          <circle cx="340" cy="110" r="8" fill="#9b4019"/><text x="340" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9b4019" font-weight="700">y = 5.0</text>
+          <line x1="340" y1="110" x2="210" y2="110" stroke="#3a2e26" stroke-width="3.5"/>
+          <polygon points="210,110 222,103 222,117" fill="#3a2e26"/>
+          <text x="275" y="145" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a2e26" font-weight="700">Pull = -1.0 (Exact Score = -1.0)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 02 &middot; Score Function</span><span>3 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="Deterministic Flows vs. Random-Noise Samplers" data-notes="Lab 03: Exact var_t1 = 1.406; biased ODE drift = -0.4047 vs SDE drift = 0.1378.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">ODE vs. SDE Equivalence &middot; Lab 03</p>
+        <h2>Deterministic Flows vs. Random-Noise Samplers</h2>
+        <p class="dek">Fokker-Planck equivalence keeps marginal distributions identical for exact scores, but biased neural scores drift monotonically in ODEs.</p>
+      </div>
+      <span class="limit-pill">feedback_or_delay</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Exact Match vs. Biased-Score Divergence</h3>
+        <ul>
+          <li><strong>Exact Score (<code>var_t1 = 1.406</code>):</strong> ODE hits <code>1.3822</code>, SDE hits <code>1.5225</code>.</li>
+          <li><strong>Biased Score Drift:</strong> ODE accumulates <code>-0.4047</code> drift vs. SDE <code>0.1378</code> (noise mixes error away).</li>
+        </ul>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ODE vs SDE biased drift">
+          <text x="30" y="55" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Biased ODE Mean Drift</text>
+          <rect x="30" y="65" width="280" height="24" rx="3" fill="#9b4019"/><text x="318" y="82" font-family="JetBrains Mono, monospace" font-size="11" fill="#9b4019" font-weight="700">-0.4047</text>
+          <text x="30" y="135" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Biased SDE Mean Drift (Mixed)</text>
+          <rect x="30" y="145" width="95" height="24" rx="3" fill="#3a2e26"/><text x="135" y="162" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a2e26" font-weight="700">0.1378</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 03 &middot; Fokker-Planck</span><span>4 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="The Guidance Tightrope: Sharper Focus vs. Lost Variety" data-notes="Lab 04: Raising w 1 -> 3 -> 8 pushes mean 1.7286 -> 2.7958 -> 3.252 while cutting std 1.0096 -> 0.7285 -> 0.4679.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Classifier-Free Guidance &middot; Lab 04</p>
+        <h2>The Guidance Tightrope: Sharper Focus vs. Lost Variety</h2>
+        <p class="dek">Extrapolating conditional minus unconditional velocity with weight <code>w</code> concentrates samples on prototypes until they overshoot valid boundaries.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">boundary_constraint</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>Raising Guidance Weight w: 1 &rarr; 3 &rarr; 8</h3>
+        <div class="kpi-row">
+          <div class="kpi"><span>w = 1</span><strong>mean 1.73, std 1.01</strong></div>
+          <div class="kpi"><span>w = 3</span><strong>mean 2.80, std 0.73</strong></div>
+          <div class="kpi"><span>w = 8 (Overshoot)</span><strong class="copper">mean 3.25, std 0.47</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Guidance mean overshoot vs diversity collapse">
+          <text x="30" y="45" font-family="Inter Tight, sans-serif" font-size="12" fill="#3a2e26">w = 1 (std 1.0096)</text>
+          <rect x="30" y="53" width="260" height="20" rx="3" fill="#3a2e26"/>
+          <text x="30" y="102" font-family="Inter Tight, sans-serif" font-size="12" fill="#54493f">w = 3 (std 0.7285)</text>
+          <rect x="30" y="110" width="188" height="20" rx="3" fill="#8f7d69"/>
+          <text x="30" y="160" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">w = 8 (std 0.4679, overshoot 3.252)</text>
+          <rect x="30" y="168" width="121" height="20" rx="3" fill="#9b4019"/>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 04 &middot; Guidance Tradeoff</span><span>5 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="Compressing Space to Cut Iterative Compute" data-notes="Lab 05: Pareto knee k=4 gives 0.0 semantic MSE at 0.0625 compute ratio (16x cheaper than k=16).">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Latent Diffusion &middot; Lab 05</p>
+        <h2>Compressing Space to Cut Iterative Compute</h2>
+        <p class="dek">Running the generator inside a VAE latent space cuts per-step compute across every solver iteration.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--teal">
+        <h3>Latent Dimension Sweep (k = 1..16)</h3>
+        <div class="kpi-row">
+          <div class="kpi"><span>Pareto Knee (k=4)</span><strong>0.0 MSE (16x cheaper)</strong></div>
+          <div class="kpi"><span>Compute Ratio</span><strong>0.0625 vs k=16</strong></div>
+          <div class="kpi"><span>Below Knee (k=2)</span><strong class="copper">0.4267 MSE</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Latent compression knee">
+          <line x1="55" y1="180" x2="455" y2="180" stroke="#211a16" stroke-width="1.5"/>
+          <polyline points="85,60 175,90 265,172 355,172 435,172" fill="none" stroke="#9b4019" stroke-width="3"/>
+          <circle cx="175" cy="90" r="5" fill="#9b4019"/><text x="175" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#9b4019">k=2: 0.4267</text>
+          <circle cx="265" cy="172" r="6" fill="#3a2e26"/><text x="275" y="156" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26" font-weight="700">k=4 Knee (0.0 MSE)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 05 &middot; Latent Compression</span><span>6 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="Straight Paths Beat Curved Schedules" data-notes="Lab 06: Straight path hits 0.0 error in 1 step; curved incurs 2.809926 at 2 steps and needs 200 steps.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Optimal Transport Geometry &middot; Lab 06</p>
+        <h2>Straight Paths Beat Curved Schedules</h2>
+        <p class="dek">Constant-velocity linear paths eliminate tight bends where coarse Euler steps drift off course.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card card--accent">
+        <h3>1 Step vs. 200 Steps</h3>
+        <ul>
+          <li><strong>Straight Path:</strong> Achieves <strong><code>0.0</code></strong> endpoint error in <strong><code>1</code> step</strong>.</li>
+          <li><strong>Curved Schedule:</strong> Suffers <code>2.809926</code> error at <code>2</code> steps and requires <strong><code>200</code> steps</strong> to reach <code>0.028099</code>.</li>
+        </ul>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1 step vs 200 steps">
+          <text x="30" y="55" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#9b4019">Curved Schedule (&lt; 0.05 err)</text>
+          <rect x="30" y="65" width="360" height="24" rx="3" fill="#9b4019"/><text x="398" y="82" font-family="JetBrains Mono, monospace" font-size="11" fill="#9b4019" font-weight="700">200 steps</text>
+          <text x="30" y="135" font-family="Inter Tight, sans-serif" font-size="12" font-weight="600" fill="#3a2e26">Straight Linear Path (0.0 err)</text>
+          <rect x="30" y="145" width="12" height="24" rx="2" fill="#3a2e26"/><text x="50" y="162" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a2e26" font-weight="700">1 step</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>Lab 06 &middot; Straight vs. Curved</span><span>7 / 8</span></div>
+  </section>
+
+  <section class="slide" data-title="What These Six Mechanisms Prove Together" data-notes="Closing synthesis and review gate.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Synthesis &middot; Grounded Proof</p>
+        <h2>What These Six Mechanisms <em>Prove Together</em></h2>
+        <p class="dek">Pairwise regression avoids impossible integrals, latent compression cuts per-step cost 16x, and straight transport collapses sampling to a handful of steps.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">Review Gate</span>
+    </div>
+    <div class="card card--accent">
+      <h3>Six Verified Pillars</h3>
+      <ul>
+        <li><code>lab01</code> &amp; <code>lab02</code>: Pairwise CFM (<code>0.8167</code> vs <code>0.8</code>) and Tweedie denoising (<code>0.0</code> gap) bypass normalizing constants.</li>
+        <li><code>lab03</code> &amp; <code>lab04</code>: SDE noise mixes score bias (<code>0.1378</code> vs <code>-0.4047</code>); guidance above <code>w=3</code> trades diversity for overshoot.</li>
+        <li><code>lab05</code> &amp; <code>lab06</code>: <code>k=4</code> latent compression (<code>16x</code> cheaper) and straight paths (<code>1</code> step vs <code>200</code>) unlock fast generation.</li>
+      </ul>
+    </div>
+    <div class="slide-foot">
+      <span>Gate: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span>
+      <span>8 / 8</span>
+    </div>
+  </section>
+</main>
+
+<div class="overview-overlay" id="overview-overlay"><div class="overview-grid" id="overview-grid"></div></div>
+<aside class="notes-drawer" id="notes-drawer"><header><span id="notes-title">Speaker Notes</span><button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button></header><p id="notes-body"></p></aside>
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length; let current = 0;
+  const counterEl = document.getElementById('slide-counter'), fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay'), overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer'), notesTitle = document.getElementById('notes-title'), notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid'), btnNotes = document.getElementById('btn-notes');
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button'); card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Card ${idx + 1}`;
+      const title = s.dataset.title || `Card ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} &middot; ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '...' : ''}</p>`;
+      card.addEventListener('click', () => { goTo(idx); toggleGrid(false); });
+      overviewGrid.appendChild(card);
+    });
+  }
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+  function toggleGrid(force) { const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open'); overviewOverlay.classList.toggle('open', open); btnGrid.classList.toggle('active', open); if (open) buildOverview(); }
+  function toggleNotes(force) { const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open'); notesDrawer.classList.toggle('open', open); btnNotes.classList.toggle('active', open); }
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') goTo(0);
+    else if (e.key === 'End') goTo(total - 1);
+    else if (e.key === 'g' || e.key === 'G') toggleGrid();
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+  });
+  const m = window.location.hash.match(/^#slide-(\d+)$/);
+  if (m) { const i = parseInt(m[1], 10) - 1; if (!Number.isNaN(i)) goTo(i); } else goTo(0);
+})();
+</script>
+</body>
+</html>

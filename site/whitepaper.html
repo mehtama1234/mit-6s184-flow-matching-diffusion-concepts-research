@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow Matching and Diffusion Models — First-Principles Whitepaper</title>
+  <style>
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+
+    :root {
+      --bg: #f4ede1; --surface: #fbf8f2; --surface-alt: #ece4d5; --line: #dccfba;
+      --ink: #211a16; --muted: #54493f; --line-strong: #8f7d69; --espresso: #3a2e26;
+      --sand: #e3b98f; --accent: #9b4019; --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif; --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background-color: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.68; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; padding: 0; background-color: var(--bg); }
+    .topbar { position: sticky; top: 0; z-index: 50; background: rgba(244, 237, 225, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 0.75rem 1.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .topbar-brand { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .topbar-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .btn-print { font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; color: #f4ede1; background-color: var(--espresso); border: 1px solid var(--espresso); padding: 0.42rem 0.9rem; border-radius: 6px; cursor: pointer; }
+    .btn-print:hover { background-color: var(--rust); border-color: var(--rust); }
+    .btn-link { font-family: var(--font-body); font-size: 0.82rem; font-weight: 500; color: var(--espresso); text-decoration: none; padding: 0.4rem 0.75rem; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface-alt); }
+    .btn-link:hover { border-color: var(--rust); color: var(--rust); }
+    .container { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.75rem 5rem; }
+    .hero { border-bottom: 2px solid var(--espresso); padding-bottom: 2rem; margin-bottom: 2.25rem; }
+    .kicker { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); margin-bottom: 0.75rem; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.0rem, 4vw, 2.85rem); line-height: 1.12; font-weight: 700; color: var(--espresso); margin: 0 0 1rem 0; letter-spacing: -0.015em; }
+    .subtitle { font-family: var(--font-display); font-size: 1.2rem; line-height: 1.48; color: var(--muted); margin: 0 0 1.4rem 0; max-width: 820px; }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); background: var(--surface-alt); border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem 1rem; }
+    .meta-strip strong { color: var(--espresso); }
+    .abstract-box { background: var(--surface-alt); border-left: 4px solid var(--rust); padding: 1.25rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 2.25rem; }
+    .abstract-box h2 { font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--rust); margin: 0 0 0.5rem 0; border: none; padding: 0; }
+    .abstract-box p { margin: 0; font-size: 0.98rem; color: var(--ink); }
+    h2 { font-family: var(--font-display); font-size: 1.72rem; line-height: 1.22; color: var(--espresso); margin: 3rem 0 1rem 0; padding-bottom: 0.45rem; border-bottom: 1px solid var(--line-strong); }
+    h3 { font-family: var(--font-display); font-size: 1.28rem; line-height: 1.28; color: var(--espresso); margin: 1.8rem 0 0.55rem 0; }
+    p { margin: 0 0 1rem 0; }
+    ul { margin: 0 0 1.2rem 0; padding-left: 1.4rem; }
+    li + li { margin-top: 0.45rem; }
+    code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-alt); padding: 0.12em 0.36em; border-radius: 4px; color: var(--espresso); border: 1px solid var(--line); }
+    .limit-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 999px; background: #f4ede1; color: var(--rust); border: 1px solid #8f7d69; vertical-align: middle; margin-left: 0.35rem; }
+    figure.visual-block { margin: 2rem 0 2.5rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(33, 26, 22, 0.04); break-inside: avoid; page-break-inside: avoid; }
+    .visual-header { background: var(--surface-alt); border-bottom: 1px solid var(--line); padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .visual-tag { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--rust); }
+    .visual-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--espresso); margin: 0; }
+    .visual-media { padding: 1rem 1.25rem 0.75rem; background: #fbf8f2; text-align: center; }
+    .visual-media svg { width: 100%; height: auto; display: block; }
+    figcaption.callout-panel { padding: 1rem 1.25rem 1.25rem; background: var(--bg); border-top: 1px solid var(--line); }
+    .callout-lead { font-size: 0.92rem; color: var(--espresso); font-weight: 600; margin-bottom: 0.65rem; }
+    .callout-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.6rem 1.15rem; }
+    .callout-list li { font-size: 0.87rem; line-height: 1.5; color: var(--ink); display: flex; gap: 0.55rem; align-items: flex-start; }
+    .num-pill { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--rust); color: #f4ede1; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; margin-top: 0.1rem; }
+    .num-pill.teal { background: var(--espresso); }
+    .table-wrap { overflow-x: auto; margin: 1.5rem 0 2.5rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); break-inside: avoid; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th { background: var(--surface-alt); color: var(--espresso); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line-strong); }
+    td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    footer { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line-strong); font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+    @media print {
+      @page { size: letter; margin: 0.6in 0.65in; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html, body { font-size: 10.5pt; background: #fbf8f2; }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      figure.visual-block, .abstract-box, .table-wrap { break-inside: avoid; page-break-inside: avoid; }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">Research Whitepaper &middot; MIT 6.S184 Flow Matching &amp; Diffusion</div>
+    <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Portal</a>
+      <a class="btn-link" href="deck.html">Slide Deck</a>
+      <a class="btn-link" href="learn.html">Study Cards</a>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">First-Principles Generative Models Whitepaper &middot; MIT 6.S184</div>
+      <h1>Flow Matching and Diffusion Models Turn <em>Unreachable Integrals</em> Into Pairwise Regression and Straight-Line Transport</h1>
+      <p class="subtitle">
+        Why a generative model can turn pure noise into sharp images or data in a handful of steps without ever computing the impossible normalizing constant.
+      </p>
+      <div class="meta-strip">
+        <span><strong>Course:</strong> MIT 6.S184 (2026)</span>
+        <span><strong>Labs:</strong> <code>labs/lab01</code> &ndash; <code>labs/lab06</code></span>
+        <span><strong>Status:</strong> <code>draft_awaiting_meaning_review</code> &middot; <code>claims_allowed: false</code></span>
+      </div>
+    </section>
+
+    <section class="abstract-box">
+      <h2>Generating Sharp Data Without Impossible Integrals</h2>
+      <p>
+        Across MIT 6.S184, six first-principles mechanisms confront four fundamental limits: <code>information</code>, <code>feedback_or_delay</code>, <code>boundary_constraint</code>, and <code>waiting_or_movement</code>.
+      </p>
+    </section>
+
+    <h2>1. Training Without Impossible Integrals <span class="limit-badge">information</span></h2>
+    <h3>1.1 Conditional Flow Matching (<code>lab01</code>)</h3>
+    <p>
+      Computing the exact average velocity field <code>u_t(x)</code> directly requires integrating over the unknown data distribution. Conditional Flow Matching instead fits a velocity network to simple conditional velocities <code>u_t(x | z)</code> along straight pairwise paths. Because squared-error regression averages over all paths passing through <code>(x, t)</code>, its unique minimizer equals the exact marginal velocity. Across <code>20,000</code> noise-to-data pairs (<code>true_marginal_velocity = 0.8</code>), the squared-error minimizer recovers <code>0.8167</code> (<code>absolute_error: 0.0167</code>).
+    </p>
+    <h3>1.2 Score Function and Denoising Equivalence (<code>lab02</code>)</h3>
+    <p>
+      Under smooth Gaussian corruption, Tweedie's formula proves that the optimal denoiser error is strictly proportional to the score <code>nabla_x log p_t(x)</code>, canceling out the intractable normalizing constant <code>Z</code> completely. For <code>x ~ N(3, 1)</code> corrupted by unit-variance Gaussian noise, at <code>probe_point_y = 5.0</code> the exact log-density score (<code>-1.0</code>) matches the Tweedie denoiser pull (<code>-1.0</code>) with <code>max_identity_gap = 0.0</code>.
+    </p>
+
+    <h2>2. Sampling Dynamics, Error Correction, and Guidance <span class="limit-badge">feedback_or_delay · boundary_constraint</span></h2>
+    <h3>2.1 ODE and SDE Marginal Equivalence (<code>lab03</code>)</h3>
+    <p>
+      By the Fokker-Planck equation, subtracting <code>(sigma_t^2 / 2) * nabla log p_t(x)</code> from the drift replaces the diffusion term without changing <code>partial_t p_t(x)</code>. With exact scores, <code>exact_var_t1 = 1.406</code> is matched by <code>ode_ideal_var = 1.3822</code> and <code>sde_ideal_var = 1.5225</code>. Under biased scores, deterministic ODE steps accumulate drift monotonically (<code>-0.4047</code>) whereas random-noise SDE steps partially mix away off-surface error (<code>0.1378</code>).
+    </p>
+    <h3>2.2 Classifier-Free Guidance Tradeoff (<code>lab04</code>)</h3>
+    <p>
+      Extrapolating by adding <code>w</code> times the difference between prompted and unprompted velocity sharpens outputs at first, then collapses variety. Raising guidance weight <code>w</code> from <code>1</code> to <code>3</code> to <code>8</code> shifts the mean from <code>1.7286</code> to <code>2.7958</code> to <code>3.252</code> (overshoot) while cutting diversity (<code>std</code>) from <code>1.0096</code> to <code>0.7285</code> to <code>0.4679</code>.
+    </p>
+
+    <h2>3. Compute Cost, Compression, and Path Geometry <span class="limit-badge">waiting_or_movement</span></h2>
+    <h3>3.1 Latent-Space Diffusion Compression (<code>lab05</code>)</h3>
+    <p>
+      Because iterative sampling multiplies per-step compute by the number of solver steps, denoising raw pixels wastes compute on imperceptible texture. Sweeping latent dimension <code>k</code> across <code>{1, 2, 4, 8, 16}</code> places the Pareto knee at <code>k = 4</code>, achieving <code>0.0</code> semantic MSE at <code>0.0625</code> compute ratio (<code>16x</code> cheaper than raw-pixel <code>k = 16</code>). Below the knee (<code>k = 2</code>), semantic MSE jumps to <code>0.4267</code>.
+    </p>
+    <h3>3.2 Straight Paths vs. Curved Trajectories (<code>lab06</code>)</h3>
+    <p>
+      Linear optimal-transport paths keep velocity nearly constant along <code>t in [0, 1]</code>, so coarse Euler steps stay on track; curved noise schedules force tiny steps to avoid drifting off tight bends. Straight paths hit <code>0.0</code> error in <code>1</code> step, whereas curved trajectories incur <code>2.809926</code> error at <code>2</code> steps and require <code>200</code> steps (<code>0.028099</code>) to drop below <code>0.05</code>.
+    </p>
+
+    <figure class="visual-block">
+      <div class="visual-header">
+        <span class="visual-tag">2.5D Coffee &amp; Cream Isometric + Pareto Knee &middot; Labs 05 &amp; 06</span>
+        <p class="visual-title">Straight Transport vs. Curved Drift &amp; Latent Compression Pareto Knee (k = 4)</p>
+      </div>
+      <div class="visual-media">
+        <svg viewBox="0 0 860 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2.5D isometric straight vs curved transport and latent compression knee">
+          <rect x="0" y="0" width="860" height="265" fill="#fbf8f2"/>
+          <!-- Left: 2.5D Isometric Straight vs Curved Transport -->
+          <polygon points="210,45 405,138 210,232 15,138" fill="#ece4d5" stroke="#dccfba"/>
+          <!-- Noise cloud block -->
+          <polygon points="65,148 110,170 110,125 65,103" fill="#ebe3d6" stroke="#211a16" stroke-width="1.6"/>
+          <polygon points="110,170 145,152 145,107 110,125" fill="#ddd3c4" stroke="#211a16" stroke-width="1.6"/>
+          <polygon points="100,85 145,107 110,125 65,103" fill="#fbf8f2" stroke="#211a16" stroke-width="1.6"/>
+          <!-- Data target block in rust -->
+          <polygon points="285,155 330,177 330,122 285,100" fill="#ebe3d6" stroke="#9b4019" stroke-width="1.8"/>
+          <polygon points="330,177 365,159 365,104 330,122" fill="#ddd3c4" stroke="#9b4019" stroke-width="1.8"/>
+          <polygon points="320,82 365,104 330,122 285,100" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8"/>
+          <!-- Straight line vs curved line -->
+          <line x1="145" y1="130" x2="285" y2="130" stroke="#3a2e26" stroke-width="3"/>
+          <path d="M145,130 Q215,55 285,130" fill="none" stroke="#9b4019" stroke-width="2.5" stroke-dasharray="5,4"/>
+          <text x="215" y="198" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26" font-weight="700">Straight: 0.0 err in 1 step</text>
+          <text x="215" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#9b4019" font-weight="700">Curved: 200 steps (&lt;0.05)</text>
+
+          <!-- Right: Latent Pareto Knee -->
+          <rect x="445" y="25" width="390" height="215" rx="8" fill="#f4ede1" stroke="#dccfba"/>
+          <text x="640" y="50" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="600" fill="#211a16">Latent Compression Pareto Knee (Lab 05)</text>
+          <line x1="490" y1="195" x2="800" y2="195" stroke="#211a16" stroke-width="1.5"/>
+          <line x1="490" y1="70" x2="490" y2="195" stroke="#211a16" stroke-width="1.5"/>
+          <polyline points="510,88 575,112 640,185 715,185 785,185" fill="none" stroke="#9b4019" stroke-width="3"/>
+          <circle cx="575" cy="112" r="5" fill="#9b4019"/><text x="575" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9b4019">k=2: 0.4267 MSE</text>
+          <circle cx="640" cy="185" r="6" fill="#3a2e26" stroke="#fbf8f2" stroke-width="2"/><text x="645" y="168" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3a2e26" font-weight="700">k=4 Knee (0.0 MSE, 16x cheaper)</text>
+        </svg>
+      </div>
+      <figcaption class="callout-panel">
+        <div class="callout-lead">Compress the Space and Straighten the Path:</div>
+        <ol class="callout-list">
+          <li><span class="num-pill">1</span><span><strong>16x Cheaper at k = 4:</strong> Latent compression hits <code>0.0</code> semantic MSE at <code>0.0625</code> compute ratio; <code>k = 2</code> breaks at <code>0.4267</code>.</span></li>
+          <li><span class="num-pill teal">2</span><span><strong>1 Step vs. 200 Steps:</strong> Straight transport hits <code>0.0</code> error in 1 step where curved schedules need <code>200</code>.</span></li>
+        </ol>
+      </figcaption>
+    </figure>
+
+    <h2>4. Verified Results Across All Six Labs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Topic</th><th>Fundamental Limit</th><th>Key Verified Metric</th><th>Lab Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Conditional Flow Matching</td><td><code>information</code></td><td><code>cfm_mse_minimizer = 0.8167</code> vs <code>0.8</code> (<code>20,000</code> pairs)</td><td>PASS (<code>lab01</code>)</td></tr>
+          <tr><td>Score &amp; Denoising</td><td><code>information</code></td><td><code>max_identity_gap = 0.0</code> at <code>y = 5.0</code> (<code>-1.0</code> vs <code>-1.0</code>)</td><td>PASS (<code>lab02</code>)</td></tr>
+          <tr><td>ODE vs. SDE Equivalence</td><td><code>feedback_or_delay</code></td><td>Biased drift: ODE <code>-0.4047</code> vs SDE <code>0.1378</code></td><td>PASS (<code>lab03</code>)</td></tr>
+          <tr><td>Classifier-Free Guidance</td><td><code>boundary_constraint</code></td><td><code>w=1 &rarr; 8</code>: mean <code>1.73 &rarr; 3.25</code>, std <code>1.01 &rarr; 0.47</code></td><td>PASS (<code>lab04</code>)</td></tr>
+          <tr><td>Latent Compression</td><td><code>waiting_or_movement</code></td><td>Knee <code>k=4</code>: <code>0.0</code> semantic MSE, <code>0.0625</code> compute ratio</td><td>PASS (<code>lab05</code>)</td></tr>
+          <tr><td>Straight vs. Curved Paths</td><td><code>waiting_or_movement</code></td><td>Straight <code>0.0</code> err in 1 step; curved needs <code>200</code> steps</td><td>PASS (<code>lab06</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <span>Course: MIT 6.S184 &middot; <code>data/exports/lab-verification-results.json</code></span>
+      <span>Review Gate: <code>draft_awaiting_meaning_review</code> &middot; <code>claims_allowed: false</code></span>
+    </footer>
+  </main>
+</body>
+</html>
