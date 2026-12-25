@@ -26,5 +26,5 @@ In `labs/lab03_ode_sde_marginal_equivalence.py` (`data/exports/lab-verification-
 ## 3. Course Anchor & Evidence Boundaries
 
 - **Course anchor:** MIT 6.S184 (2026), Section 4.2 *Sampling with SDEs*, Theorem 19 (`raw-material/sources/sec03_score_matching_diffusion.txt`), and Section B proof (`raw-material/sources/sec06_architectures_sampling.txt`).
-- **Scope & boundaries:** Exact marginal equivalence holds for the true marginal score `nabla log p_t`; approximate neural scores accumulate drift monotonically under deterministic ODEs, while SDE noise can partially wash out off-manifold drift.
-- **Disproof condition:** Under systematic score approximation error, deterministic ODE samples drift monotonically off-manifold whereas random-noise Langevin steps partially mix away the error.
+- **Scope & boundaries:** Exact marginal equivalence holds for the true marginal score `nabla log p_t`; approximate neural scores accumulate drift monotonically under deterministic ODEs, while SDE noise can partially wash out off-surface drift.
+- **Disproof condition:** Under systematic score approximation error, deterministic ODE samples drift monotonically off-surface whereas random-noise Langevin steps partially mix away the error.

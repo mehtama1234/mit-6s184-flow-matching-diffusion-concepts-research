@@ -38,10 +38,10 @@
       <h2>5-Rung Why-Ladder</h2>
       <div class="sd-box">
         <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Converting a forward-reverse SDE into the probability-flow ODE subtracts half the score-weighted diffusion term from the drift.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Both the noisy random-walk sampler and the deterministic ODE produce the exact same probability distribution at every time t, letting practitioners trade fast deterministic sampling against noise-forgiving stochastic sampling.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Both the noisy random-walk sampler and the deterministic ODE produce the exact same probability distribution at every time t, letting practitioners trade fast deterministic sampling against noise-forgiving random-jitter sampling.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (feedback_or_delay)</div><p>Deterministic flows allow exact likelihoods and fast few-step solvers, while adding noise during sampling helps wash out small model errors accumulated along the way.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Two crowds crossing a plaza—one walking in smooth straight lanes, the other jittering randomly—yet an aerial photo taken at any second shows the exact same crowd density.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If the learned score has systematic bias, the deterministic ODE accumulates that drift monotonically whereas stochastic Langevin noise can partially mix away off-manifold drift.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If the learned score has systematic bias, the deterministic ODE accumulates that drift monotonically whereas random-jitter noise can partially mix away off-surface drift.</p></div>
       </div>
     </section>
     <section class="sd-section">

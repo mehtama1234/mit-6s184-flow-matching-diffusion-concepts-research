@@ -15,7 +15,7 @@ Why do modern image and video generators refine a tiny hidden sketch instead of 
 
 The MIT 6.S184 lecture notes (`raw-material/sources/sec06_architectures_sampling.txt`, Appendix D, lines 405–554) and local synthesis (`analysis/why-ladder/latent-space-diffusion-compression.json`) explain **Latent-Space Diffusion & the Amortization Gap**:
 - **What changed:** Latent diffusion first compresses raw observations $x$ through a learned VAE encoder $q_\phi(z \mid x)$ into a compact latent grid $z$, runs iterative flow or diffusion sampling $r_\psi(z)$ inside that smaller latent space, and decodes $x_{\text{out}} \sim p_\theta(x \mid z)$ once at the end.
-- **Why it helps:** Because the VAE amortization gap $D_{\text{KL}}(q_\phi(x, z) \parallel p_\theta(x, z)) - D_{\text{KL}}(q_\phi(z) \parallel p_{\text{prior}}(z))$ remains nonzero after training, $q_\phi(z) \neq p_{\text{prior}}(z)$. Farming out generative complexity to a latent flow/diffusion model $r_\psi(z)$ bridges that mismatch while slashing per-step compute across every solver iteration.
+- **Why it helps:** Because the VAE amortization gap $D_{\text{gap}}(q_\phi(x, z) \parallel p_\theta(x, z)) - D_{\text{gap}}(q_\phi(z) \parallel p_{\text{prior}}(z))$ remains nonzero after training, $q_\phi(z) \neq p_{\text{prior}}(z)$. Farming out generative complexity to a latent flow/diffusion model $r_\psi(z)$ bridges that mismatch while slashing per-step compute across every solver iteration.
 - **Fundamental limit (`waiting_or_movement`):** Iterative sampling multiplies per-step compute by the number of solver steps; operating on raw megapixels wastes most compute denoising imperceptible high-frequency texture.
 
 ## 2. Deterministic Verification Evidence (`labs/lab05_latent_space_diffusion_compression.py`)

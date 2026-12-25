@@ -34,7 +34,7 @@ Why can a model learn which direction moves a noisy image toward real data witho
 
 ### 2.1 ODE and SDE Marginal Equivalence (`ode-sde-marginal-equivalence.md`, `lab03`)
 Why can a deterministic ordinary differential equation (ODE) produce the exact same probability distribution at every time `t` as a noisy random-walk differential equation (SDE), yet behave differently under approximation error?
-- **Mechanism:** By the Fokker-Planck equation, subtracting `(sigma_t^2 / 2) nabla log p_t(x)` from the drift replaces the diffusion term without changing `partial_t p_t(x)`. Both samplers share identical marginal distributions when the score is exact. When the learned score has bias, deterministic ODE steps accumulate drift monotonically, whereas random-noise SDE steps partially mix away off-manifold error.
+- **Mechanism:** By the Fokker-Planck equation, subtracting `(sigma_t^2 / 2) nabla log p_t(x)` from the drift replaces the diffusion term without changing `partial_t p_t(x)`. Both samplers share identical marginal distributions when the score is exact. When the learned score has bias, deterministic ODE steps accumulate drift monotonically, whereas random-noise SDE steps partially mix away off-surface error.
 - **Verified Lab Evidence (`lab03_ode_sde_marginal_equivalence`):** With exact score, `exact_var_t1 = 1.406` is matched by `ode_ideal_var = 1.3822` and `sde_ideal_var = 1.5225`. Under biased scores, `ode_biased_mean_drift = -0.4047` versus `sde_biased_mean_drift = 0.1378`.
 
 ### 2.2 Classifier-Free Guidance Tradeoff (`classifier-free-guidance-tradeoff.md`, `lab04`)
